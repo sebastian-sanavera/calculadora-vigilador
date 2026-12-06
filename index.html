@@ -169,6 +169,26 @@
       margin-top: 6px;
     }
    .tabs {display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:#25292d;color:#aaa;border:1px solid #34393e;margin:0}.tabs button[aria-selected="true"]{color:#39ff88;border-color:#39ff88;background:#16231c} [hidden]{display:none!important}
+    body {background:#10151c;color:#eef1f5;color-scheme:dark}
+    h1 {font-size:clamp(23px,6vw,32px);letter-spacing:-.045em;text-align:left}
+    .sub {text-align:left;color:#a9b3c0;line-height:1.55}
+    .card {background:#19212b;border-color:#34404c;border-radius:14px}
+    .mini,.note,label.field-label,.check-row {color:#b6c0ca}
+    .mini {font-size:13px;line-height:1.5}
+    input[type="number"],select {background:#101820;color:#edf2f7;border-color:#495663}
+    .tabs button[aria-selected="true"],.turno input:checked + label {background:#293849;border-color:#94bde6;color:#eef5ff}
+    #cambiarVista {display:block;width:auto;margin:0 0 15px auto;background:transparent;color:#b3cfee;border:0;padding:8px 0;font-size:14px;text-decoration:underline}
+    #barra {width:100%;height:6px;accent-color:#9acbfa;margin:8px 0 25px}
+    #avance {font-size:13px;color:#acc5df}
+    .guiado #preguntas {padding:24px 20px;min-height:240px}
+    .guiado label.field-label {font-size:24px;font-weight:700;color:#f1f4f8;line-height:1.2;margin-bottom:18px}
+    .guiado input[type="number"] {font-size:32px;text-align:center}
+    .guiado select {font-size:20px}
+    .guiado [data-otro-paso],.guiado > section:first-child {display:none!important}
+    .acciones {display:flex;gap:10px}
+    #seguir {background:#abd1f6;color:#142334;border:0}
+    #atras {width:auto;background:transparent;border-color:#536374;color:#d4deea}
+    #formSueldo:not(.guiado) #preguntas > .field {padding-bottom:10px;border-bottom:1px solid #34404c}
 </style>
 </head>
 
@@ -179,6 +199,7 @@
 
     <nav class="tabs" aria-label="Calculadoras"><button id="tabS" type="button" aria-selected="true" onclick="pestana(false)">Sueldo</button><button id="tabA" type="button" aria-selected="false" onclick="pestana(true)">Aguinaldo</button></nav>
     <div id="panelS">
+    <button type="button" id="cambiarVista">Ver formulario completo</button>
     <form id="formSueldo" novalidate>
     <section class="card">
       <div class="section-title">Calcular sueldo</div>
@@ -194,7 +215,9 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="preguntas">
+      <div id="avance" aria-live="polite"></div>
+      <progress id="barra" max="9" value="1"></progress>
       <div class="field">
         <label class="field-label" for="mes">Mes de liquidación</label>
         <select id="mes">
@@ -262,7 +285,7 @@
       </label>
     </section>
 
-    <button type="submit">CALCULAR</button>
+    <div class="acciones"><button type="button" id="atras">Atrás</button><button type="submit" id="seguir">Continuar</button></div>
     <p id="errorSueldo" role="alert" hidden></p>
     </form>
 
@@ -411,13 +434,55 @@ el('formSueldo').addEventListener('input', () => {
 });
 el('formSueldo').addEventListener('submit', event => {
   event.preventDefault();
-  calcular();
+  if (guiado && paso < pasos.length - 1) {
+    const campo = el(pasos[paso]);
+    if (!campo.reportValidity()) return;
+    if (campo.id === 'noches' && Number(campo.value) > Number(el('dias').value)) {
+      errorSueldo(campo, 'Las noches no pueden superar los días totales.');
+      return;
+    }
+    paso++;
+    mostrarPaso();
+  } else calcular();
 });
+const pasos = ['mes','dias','noches','feriados','enfermo','antiguedad','falto','sindicato','embargo'];
+const preguntas = ['¿Qué mes querés calcular?', '¿Cuántos días sumaste en el mes?', '¿Cuántos días trabajaste de noche?', '¿Cuántos feriados trabajaste?', '¿Cuántos días estuviste de parte enfermo?', '¿Cuántos años de antigüedad tenés?'];
+const etiquetas = preguntas.map((_, i) => el(pasos[i]).labels[0].textContent);
+let paso = 0;
+let guiado = true;
+let completoPorHoras = false;
+function mostrarPaso() {
+  el('formSueldo').classList.toggle('guiado', guiado);
+  pasos.forEach((id, i) => {
+    const control = el(id);
+    const grupo = control.closest('.field, .check-row');
+    grupo.toggleAttribute('data-otro-paso', i !== paso);
+    if (id === 'falto') grupo.nextElementSibling.toggleAttribute('data-otro-paso', i !== paso);
+    if (i < preguntas.length) control.labels[0].textContent = guiado ? preguntas[i] : etiquetas[i];
+  });
+  el('atras').hidden = !guiado || paso === 0;
+  el('avance').hidden = el('barra').hidden = !guiado;
+  el('avance').textContent = 'Por días · Paso ' + (paso + 1) + ' de ' + pasos.length;
+  el('barra').value = paso + 1;
+  el('seguir').textContent = guiado && paso < pasos.length - 1 ? 'Continuar' : 'Calcular sueldo';
+  el('cambiarVista').textContent = guiado ? 'Ver formulario completo' : 'Volver al paso a paso';
+}
+el('atras').onclick = () => { paso--; limpiarResultado(); mostrarPaso(); };
+el('cambiarVista').onclick = () => {
+  if (!guiado) completoPorHoras = el('porHoras').checked;
+  guiado = !guiado;
+  el(guiado || !completoPorHoras ? 'porDias' : 'porHoras').checked = true;
+  limpiarResultado();
+  actualizarCampos();
+  mostrarPaso();
+};
 actualizarCampos();
+mostrarPaso();
 
 function errorSueldo(campo, mensaje) {
   el('errorSueldo').textContent = mensaje;
   el('errorSueldo').hidden = false;
+  if (guiado && pasos.includes(campo.id)) { paso = pasos.indexOf(campo.id); mostrarPaso(); }
   campo.focus();
   campo.setCustomValidity(mensaje);
   campo.reportValidity();
