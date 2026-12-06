@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Sueldo y Aguinaldo para Vigiladores</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0b0d0f;
+      color: #e8e8e8;
+      font-family: Arial, Helvetica, sans-serif;
+      padding: 18px;
+    }
+    .app {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 6px 0 4px;
+      font-size: 24px;
+      text-align: center;
+    }
+    .sub {
+      margin: 0 0 20px;
+      text-align: center;
+      color: #81878d;
+      font-size: 13px;
+    }
+    .card {
+      background: #15181b;
+      border: 1px solid #262a2e;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      color: #b2b7bc;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .turno {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .turno input { position: absolute; opacity: 0; }
+    .turno input:focus-visible + label { outline: 2px solid white; }
+    footer { text-align: center; color: #a4a9ae; margin: 24px 0 8px; font-size: 14px; }
+    footer small { display: block; margin-top: 4px; }
+    #errorSueldo { color: #ffaca4; font-size: 14px; }
+    .turno label {
+      display: block;
+      padding: 12px;
+      background: #25292d;
+      border: 1px solid #34393e;
+      border-radius: 10px;
+      text-align: center;
+      color: #a4a9ae;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .turno input:checked + label {
+      color: #39ff88;
+      border-color: #39ff88;
+      background: #16231c;
+    }
+    .field {
+      margin-bottom: 13px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    label.field-label {
+      display: block;
+      color: #989ea4;
+      font-size: 13px;
+      margin: 0 0 6px 2px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      border: 1px solid #353a3f;
+      background: #25292d;
+      color: #39ff88;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 17px;
+      outline: none;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: #39ff88;
+    }
+    select option {
+      background: #25292d;
+      color: #39ff88;
+    }
+    .check-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: #9da3a8;
+      font-size: 14px;
+      padding: 5px 1px;
+    }
+    .check-row input {
+      width: 19px;
+      height: 19px;
+      accent-color: #39ff88;
+    }
+    button {
+      width: 100%;
+      border: 1px solid #39ff88;
+      background: #153721;
+      color: #39ff88;
+      font-size: 17px;
+      font-weight: bold;
+      padding: 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:active { transform: scale(.99); }
+    #camposDias, #camposHoras, #detalleFeriados { margin-bottom: 13px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #292d31;
+      font-size: 14px;
+    }
+    .row:last-child { border-bottom: 0; }
+    .row span:first-child { color: #969ca2; }
+    .money {
+      color: #39ff88;
+      font-weight: bold;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .total {
+      margin-top: 8px;
+      padding-top: 13px;
+      border-top: 1px solid #454b51;
+      font-size: 16px;
+    }
+    .neto {
+      background: #102218;
+      border: 1px solid #2b7449;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .neto .row {
+      border: 0;
+      padding: 0;
+      font-size: 18px;
+    }
+    .note {
+      color: #6f767c;
+      font-size: 11px;
+      line-height: 1.45;
+      margin-top: 14px;
+    }
+    .mini {
+      color: #72797f;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+   .tabs {display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:#25292d;color:#aaa;border:1px solid #34393e;margin:0}.tabs button[aria-selected="true"]{color:#39ff88;border-color:#39ff88;background:#16231c} [hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+  <main class="app">
+    <h1>Calculadora de Sueldo y Aguinaldo</h1>
+    <p class="sub">Vigilador General · CCT 507/07<br>Calculadora estimativa, no oficial</p>
+
+    <nav class="tabs" aria-label="Calculadoras"><button id="tabS" type="button" aria-selected="true" onclick="pestana(false)">Sueldo</button><button id="tabA" type="button" aria-selected="false" onclick="pestana(true)">Aguinaldo</button></nav>
+    <div id="panelS">
+    <form id="formSueldo" novalidate>
+    <section class="card">
+      <div class="section-title">Calcular sueldo</div>
+      <div class="turno">
+        <div>
+          <input type="radio" id="porDias" name="modo" value="dias" checked>
+          <label for="porDias">Por días</label>
+        </div>
+        <div>
+          <input type="radio" id="porHoras" name="modo" value="horas">
+          <label for="porHoras">Por horas</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="field">
+        <label class="field-label" for="mes">Mes de liquidación</label>
+        <select id="mes">
+          <option value="julio">Julio 2026</option>
+          <option value="agosto" selected>Agosto 2026</option>
+          <option value="septiembre">Septiembre 2026</option>
+          <option value="octubre">Octubre 2026</option>
+          <option value="noviembre">Noviembre 2026</option>
+          <option value="diciembre">Diciembre 2026</option>
+        </select>
+        <div class="mini">Escalas de julio a diciembre de 2026. Cálculo de feriados ajustado (estimativo).</div>
+      </div>
+
+      <div id="camposDias">
+        <div class="field">
+          <label class="field-label" for="dias">Días totales del mes</label>
+          <input id="dias" type="number" min="0" step="1" value="0" inputmode="numeric" required>
+          <div class="mini">Incluí los feriados trabajados y los días de parte enfermo. Las guardias son de 12 h.</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="noches">Días trabajados de noche</label>
+          <input id="noches" type="number" min="0" step="1" value="0" inputmode="numeric" required>
+          <div class="mini">De los días totales, ¿cuántas guardias fueron de noche? Cada una aporta 8 h 45 min de nocturnidad. Incluí los feriados que trabajaste de noche.</div>
+        </div>
+      </div>
+      <div id="camposHoras" hidden>
+        <div class="field">
+          <label class="field-label" for="horas">Horas totales del mes</label>
+          <input id="horas" type="number" min="0" step="any" value="0" inputmode="decimal" required>
+          <div class="mini">Incluí las horas de feriados y las 8 h pagas por cada día de parte enfermo.</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="cargaNoche">¿Cómo querés cargar la nocturnidad?</label>
+          <select id="cargaNoche">
+            <option value="horas">Por horas nocturnas reales</option>
+            <option value="guardias">Por guardias nocturnas habituales</option>
+          </select>
+        </div>
+        <div class="field" id="campoHorasNoche">
+          <label class="field-label" for="horasNoche">Horas nocturnas reales</label>
+          <input id="horasNoche" type="number" min="0" step="any" value="0" inputmode="decimal" required>
+          <div class="mini">Usá horas decimales. Por ejemplo, 8 h 45 min equivalen a 8,75.</div>
+        </div>
+        <div class="field" id="campoGuardias" hidden>
+          <label class="field-label" for="guardias">Guardias nocturnas habituales (8 h 45 min de nocturnidad)</label>
+          <input id="guardias" type="number" min="0" step="1" value="0" inputmode="numeric" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="feriados">Días feriados trabajados</label>
+        <input id="feriados" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </div>
+
+      <div id="detalleFeriados" hidden></div>
+
+      <div class="field">
+        <label class="field-label" for="enfermo">Días de parte enfermo (8 h)</label>
+        <input id="enfermo" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="antiguedad">Años de antigüedad</label>
+        <input id="antiguedad" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="embargo">Embargos (%)</label>
+        <input id="embargo" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal">
+        <div class="mini">Ejemplo: si escribís 25, se calcula como 25% sobre la base embargable de esta estimación.</div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="falto">
+        Tuve alguna falta en el mes (con o sin aviso)
+      </label>
+      <div class="mini">La falta quita el presentismo. Excluí esa ausencia del total que cargás. El parte enfermo se carga por separado y no se marca como falta.</div>
+      <label class="check-row">
+        <input type="checkbox" id="sindicato">
+        Afiliado a UPSRA
+      </label>
+    </section>
+
+    <button type="submit">CALCULAR</button>
+    <p id="errorSueldo" role="alert" hidden></p>
+    </form>
+
+    <section id="resultado" hidden>
+      <div class="card" style="margin-top:14px">
+        <div class="section-title">Haberes · <span id="rMes"></span></div>
+        <div class="row"><span>Sueldo básico</span><span class="money" id="rBasico"></span></div>
+        <div class="row"><span id="presentismoLabel">Adic. presentismo</span><span class="money" id="rPresentismo"></span></div>
+        <div class="row"><span>Antigüedad</span><span class="money" id="rAntiguedad"></span></div>
+        <div class="row"><span>Horas extras 50%</span><span class="money" id="rExtras"></span></div>
+        <div class="row"><span>Feriados trabajados</span><span class="money" id="rFeriados"></span></div>
+        <div class="row" id="filaNoche"><span>Adic. especial por nocturnidad</span><span class="money" id="rNoche"></span></div>
+        <div class="row"><span>Viático CCT 507/07</span><span class="money" id="rViatico"></span></div>
+        <div class="row"><span>Suma no remunerativa</span><span class="money" id="rNoRem"></span></div>
+        <div class="row total"><span>Sueldo bruto</span><span class="money" id="rBruto"></span></div>
+        <div class="mini" id="detalleHoras"></div>
+      </div>
+
+      <div class="card" id="detalleEnfermedad" style="display:none">
+        <div class="section-title">Detalle de parte enfermo</div>
+        <div class="row"><span>Días de licencia médica</span><span id="eDias"></span></div>
+        <div class="row"><span>Horas pagas (8 h por día)</span><span id="eHoras"></span></div>
+        <div class="row"><span>Valor hora de referencia</span><span class="money" id="eHora"></span></div>
+        <div class="row"><span>Valor estimado de licencia</span><span class="money" id="ePago"></span></div>
+        <div class="mini">Importe informativo incluido en los haberes mensuales; no se suma nuevamente al sueldo.</div>
+        <div class="row"><span>Viático mensual completo</span><span class="money" id="eViatico"></span></div>
+        <div class="row"><span>Descuento diario (1/25)</span><span class="money" id="eDiario"></span></div>
+        <div class="row"><span>Viáticos descontados por enfermedad</span><span class="money" id="eDescuento"></span></div>
+        <div class="row total"><span>Viáticos a cobrar</span><span class="money" id="eRestante"></span></div>
+        <div class="mini">Descuento ya aplicado en Haberes. Divisor de 25 días estimativo, pendiente de confirmar con recibo.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Descuentos</div>
+        <div class="row"><span>Jubilación 11%</span><span class="money" id="dJub"></span></div>
+        <div class="row"><span>Ley 19.032 · 3%</span><span class="money" id="dLey"></span></div>
+        <div class="row"><span>Obra social · 3%</span><span class="money" id="dOS"></span></div>
+        <div class="row"><span>Aporte solidario CCT 507/07 · 2%</span><span class="money" id="dSolidario"></span></div>
+        <div class="row"><span>Cuota sindical UPSRA · 3%</span><span class="money" id="dSindicato"></span></div>
+        <div class="row"><span>APOS 3% Suma No Rem.</span><span class="money" id="dOSNoRem"></span></div>
+        <div class="row"><span>Embargos</span><span class="money" id="dEmbargo"></span></div>
+        <div class="row total"><span>Total descuentos</span><span class="money" id="dTotal"></span></div>
+
+        <div class="neto">
+          <div class="row">
+            <span>SUELDO NETO</span>
+            <span class="money" id="rNeto"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Aguinaldo estimado (SAC)</div>
+        <div class="row"><span>Aguinaldo bruto</span><span class="money" id="sBruto"></span></div>
+        <div class="row"><span>Jubilación 11%</span><span class="money" id="sJub"></span></div>
+        <div class="row"><span>Ley 19.032 · 3%</span><span class="money" id="sLey"></span></div>
+        <div class="row"><span>Obra social 3%</span><span class="money" id="sOS"></span></div>
+        <div class="row"><span>Cuota sindical (si afiliado)</span><span class="money" id="sSind"></span></div>
+        <div class="row"><span>Embargo estimado (si alcanza al SAC)</span><span class="money" id="sEmb"></span></div>
+        <div class="row total"><span>Total descuentos SAC</span><span class="money" id="sDesc"></span></div>
+        <div class="neto"><div class="row"><span>AGUINALDO NETO ESTIMADO</span><span class="money" id="sNeto"></span></div></div>
+        <div class="mini">Supone semestre completo y que el mes elegido es el de mayor remuneración. Excluye viático y suma no remunerativa. Se estima cuota sindical del 3% si afiliado, sin aporte solidario adicional sobre SAC; verificar con recibo. Aplica el porcentaje de embargo ingresado suponiendo que la orden judicial incluye el SAC. No contempla Ganancias ni topes de aportes.</div>
+      </div>
+      <div class="note">
+        Cálculo estimativo basado en la forma de liquidación observada en el recibo de agosto 2026:
+        jornada de 12 h, exceso sobre 208 h mensuales al 50%, divisor 200 y viático mensual de escala menos 1/25 por cada día de parte enfermo (criterio estimado).
+        Por cada feriado, hasta 8 h se pagan a valor normal y cuentan para el umbral de 208 h. El excedente se paga al 100% y queda fuera del umbral. Ajuste estimativo pendiente de confirmar con el recibo de noviembre.
+        El parte enfermo computa 8 h por día, sin nocturnidad. Salvo el descuento de viáticos por enfermedad, se mantienen los conceptos mensuales completos aun por debajo de 208 h, sin descontar nuevamente las faltas excluidas de los días totales. Si se marca una falta, se elimina únicamente el adicional de presentismo; se conserva el valor hora de escala. El tratamiento de la licencia médica es estimativo hasta verificar un recibo.
+        La nocturnidad se calcula al 0,1% del básico por hora entre 21:00 y 06:00, con antigüedad.
+        El campo Embargos toma un porcentaje y lo aplica sobre la base embargable observada en el recibo: bruto menos Jubilación, Ley 19.032, Obra Social y APOS sobre Suma No Rem.; el aporte solidario o cuota sindical se descuenta aparte.
+      </div>
+    </section>
+    </div>
+    <div id="panelA" hidden>
+      <section class="card">
+        <div class="section-title">Cálculo rápido de aguinaldo</div>
+        <div class="field"><label class="field-label" for="qMes">Mes del mejor sueldo</label><select id="qMes">
+          <option value="julio">Julio 2026</option>
+          <option value="agosto" selected>Agosto 2026</option>
+          <option value="septiembre">Septiembre 2026</option>
+          <option value="octubre">Octubre 2026</option>
+          <option value="noviembre">Noviembre 2026</option>
+          <option value="diciembre">Diciembre 2026</option>
+        </select></div>
+        <div class="field"><label class="field-label" for="qNeto">Sueldo depositado ($)</label><input id="qNeto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 1588000"></div>
+        <div class="field"><label class="field-label" for="qPct">Embargo del sueldo (%)</label><input id="qPct" type="number" min="0" max="99.99" step="0.01" value="0"></div>
+        <label class="check-row"><input type="checkbox" id="qAf">Afiliado a UPSRA</label>
+        <label class="check-row"><input type="checkbox" id="qAplica" checked>El embargo también alcanza al aguinaldo</label>
+        <div class="mini">No hace falta recordar guardias ni feriados. Supone viático y suma no remunerativa completos del mes elegido, sin otros descuentos ni pagos extraordinarios. Si hubo parte enfermo, usá la pestaña Sueldo para una estimación más precisa.</div>
+      </section>
+      <button type="button" onclick="calcularRapido()">CALCULAR AGUINALDO</button>
+      <div id="qError" class="note" role="alert"></div>
+      <section id="qResultado" class="card" style="margin-top:14px" hidden><div class="row"><span>Sueldo remunerativo reconstruido</span><span class="money" id="qRem"></span></div><div class="row"><span>Aguinaldo bruto</span><span class="money" id="qBruto"></span></div><div class="row"><span>Jubilación 11%</span><span class="money" id="qJub"></span></div><div class="row"><span>Ley 19.032 · 3%</span><span class="money" id="qLey"></span></div><div class="row"><span>Obra social 3%</span><span class="money" id="qOS"></span></div><div class="row"><span>Cuota sindical</span><span class="money" id="qSind"></span></div><div class="row"><span>Embargo SAC</span><span class="money" id="qEmb"></span></div><div class="row"><span>Total descuentos</span><span class="money" id="qDesc"></span></div><div class="neto"><div class="row"><span>AGUINALDO NETO ESTIMADO</span><span class="money" id="qFinal"></span></div></div><div class="mini">Estimación para semestre completo, usando el mejor sueldo remunerativo. Cuota sindical y embargo sujetos a confirmación. No incluye Ganancias, topes ni aporte solidario adicional sobre SAC.</div></section>
+    </div>
+    <footer>Desarrollado por Sebastián Sanavera<small>Hecho con HTML, CSS y JavaScript</small></footer>
+  </main>
+
+<script>
+const escalas = {
+  julio:      { basico: 1001300, presentismo: 180000, viatico: 505500, noRem: 20000 },
+  agosto:     { basico: 1020300, presentismo: 180000, viatico: 514500, noRem: 30000 },
+  septiembre: { basico: 1037600, presentismo: 180000, viatico: 524000, noRem: 50000 },
+  octubre:    { basico: 1053200, presentismo: 180000, viatico: 534000, noRem: 60000 },
+  noviembre:  { basico: 1069000, presentismo: 180000, viatico: 545000, noRem: 70000 },
+  diciembre:  { basico: 1085000, presentismo: 180000, viatico: 545000, noRem: 120000 }
+};
+
+const el = id => document.getElementById(id);
+const horasNochePorGuardia = 8.75;
+const diasPorMes = { julio: 31, agosto: 31, septiembre: 30, octubre: 31, noviembre: 30, diciembre: 31 };
+
+function actualizarCampos() {
+  const porHoras = el('porHoras').checked;
+  const porGuardias = el('cargaNoche').value === 'guardias';
+  el('camposDias').hidden = porHoras;
+  el('camposHoras').hidden = !porHoras;
+  el('campoHorasNoche').hidden = porGuardias;
+  el('campoGuardias').hidden = !porGuardias;
+
+  const maxDias = diasPorMes[el('mes').value];
+  for (const id of ['dias', 'noches', 'guardias', 'feriados', 'enfermo']) el(id).max = maxDias;
+  el('horas').max = maxDias * 24;
+  const contenedor = el('detalleFeriados');
+  const cantidad = el('feriados').valueAsNumber;
+  const mostrar = porHoras && Number.isInteger(cantidad) && cantidad > 0 && cantidad <= maxDias;
+  contenedor.hidden = !mostrar;
+  // Conservá la carga si se alterna entre modos o se corrige la cantidad.
+  if (mostrar) {
+    while (contenedor.children.length < cantidad) {
+      const numero = contenedor.children.length + 1;
+      const campo = document.createElement('div');
+      campo.className = 'field';
+      campo.innerHTML = `<label class="field-label" for="feriado${numero}">Horas trabajadas en el feriado ${numero}</label>
+        <input id="feriado${numero}" type="number" min="0" max="24" step="any" inputmode="decimal" placeholder="Ej. 12" required>`;
+      contenedor.append(campo);
+    }
+    Array.from(contenedor.children).forEach((campo, i) => campo.hidden = i >= cantidad);
+  }
+}
+
+function limpiarResultado() {
+  el('resultado').hidden = true;
+  el('errorSueldo').hidden = true;
+}
+
+el('formSueldo').addEventListener('input', () => {
+  limpiarResultado();
+  actualizarCampos();
+});
+el('formSueldo').addEventListener('submit', event => {
+  event.preventDefault();
+  calcular();
+});
+actualizarCampos();
+
+function errorSueldo(campo, mensaje) {
+  el('errorSueldo').textContent = mensaje;
+  el('errorSueldo').hidden = false;
+  campo.focus();
+  campo.setCustomValidity(mensaje);
+  campo.reportValidity();
+  campo.setCustomValidity('');
+  return null;
+}
+
+function leerJornada() {
+  actualizarCampos();
+  for (const campo of el('formSueldo').querySelectorAll('input[type="number"]')) {
+    if (!campo.closest('[hidden]') && !campo.validity.valid) {
+      return errorSueldo(campo, campo.labels[0].textContent + ' · ' + campo.validationMessage);
+    }
+  }
+  const porHoras = el('porHoras').checked;
+  const dias = el('dias').valueAsNumber;
+  const enfermo = Number(el('enfermo').value);
+  const feriados = Number(el('feriados').value);
+  const horasEnfermo = enfermo * 8;
+  const horasTotales = porHoras ? el('horas').valueAsNumber : (dias - enfermo) * 12 + horasEnfermo;
+  const trabajadas = horasTotales - horasEnfermo;
+  if (trabajadas < 0) {
+    return errorSueldo(el('enfermo'), 'Los días de parte enfermo superan el total cargado.');
+  }
+  if (feriados + enfermo > (porHoras ? diasPorMes[el('mes').value] : dias)) {
+    return errorSueldo(el('feriados'), 'Los feriados trabajados y los días de parte enfermo superan los días disponibles.');
+  }
+  if (!porHoras && el('noches').valueAsNumber > dias - enfermo) {
+    return errorSueldo(el('noches'), 'Las guardias nocturnas no pueden superar los días trabajados. Excluí los de parte enfermo.');
+  }
+
+  const campoNoche = porHoras ? (el('cargaNoche').value === 'horas' ? el('horasNoche') : el('guardias')) : el('noches');
+  const horasNocturnas = campoNoche.valueAsNumber * (campoNoche.id === 'horasNoche' ? 1 : horasNochePorGuardia);
+  if (horasNocturnas > trabajadas + 1e-9) {
+    return errorSueldo(campoNoche, 'La nocturnidad supera las horas trabajadas. Excluí las horas de parte enfermo.');
+  }
+
+  let normalesFeriado = 0;
+  let horasAl100 = 0;
+  for (let i = 1; i <= feriados; i++) {
+    const duracion = porHoras ? el('feriado' + i).valueAsNumber : 12;
+    if (duracion === 0) return errorSueldo(el('feriado' + i), 'Ingresá una duración mayor a cero para este feriado.');
+    normalesFeriado += Math.min(8, duracion);
+    horasAl100 += Math.max(0, duracion - 8);
+    if (normalesFeriado + horasAl100 > trabajadas + 1e-9) {
+      return errorSueldo(el('feriado' + i), 'Las horas de feriado superan las horas trabajadas. Excluí las horas de parte enfermo.');
+    }
+  }
+  return { horasTotales, horasNocturnas, normalesFeriado, horasAl100, enfermo, horasEnfermo };
+}
+
+function centavos(x) {
+  return Math.round((x + Number.EPSILON) * 100) / 100;
+}
+
+function pesos(x) {
+  return x.toLocaleString('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function setMoney(id, val) {
+  document.getElementById(id).textContent = pesos(centavos(val));
+}
+
+
+function activarCamposCero() {
+  document.querySelectorAll('input[type="number"]').forEach(input => {
+    input.addEventListener('focus', () => {
+      if (input.value === '0' || input.value === '0.00' || input.value === '0,00') {
+        input.value = '';
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      if (input.value.trim() === '' && !input.validity.badInput) {
+        input.value = '0';
+      }
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', activarCamposCero);
+
+function calcular() {
+  const mes = document.getElementById('mes').value;
+  const e = escalas[mes];
+
+  const nombresMes = {
+    julio: 'Julio 2026',
+    agosto: 'Agosto 2026',
+    septiembre: 'Septiembre 2026',
+    octubre: 'Octubre 2026',
+    noviembre: 'Noviembre 2026',
+    diciembre: 'Diciembre 2026'
+  };
+
+  limpiarResultado();
+  const jornada = leerJornada();
+  if (!jornada) return;
+  const { horasTotales, horasNocturnas, normalesFeriado, horasAl100, enfermo, horasEnfermo } = jornada;
+  const antigAnios = Number(el('antiguedad').value);
+  const embargoPct = Number(el('embargo').value);
+  const afiliado = el('sindicato').checked;
+  const hayTrabajo = horasTotales > 0;
+
+  const basico = hayTrabajo ? e.basico : 0;
+  const falto = document.getElementById("falto").checked;
+  const presentismo = hayTrabajo && !falto ? e.presentismo : 0;
+  const viatico = hayTrabajo ? centavos(e.viatico * Math.max(0, 25 - enfermo) / 25) : 0;
+  const noRem = hayTrabajo ? e.noRem : 0;
+
+  const antiguedad = centavos(basico * antigAnios / 100);
+
+  // Se conserva el valor hora de escala; la falta solo elimina el adicional mensual.
+  const baseHora = hayTrabajo ? (basico + e.presentismo + antiguedad) / 200 : 0;
+
+  const horasComputables = horasTotales - horasAl100;
+  const horasExtra50 = Math.max(0, horasComputables - 208);
+  const extras50 = centavos(horasExtra50 * baseHora * 1.5);
+  const pagoFeriados = centavos((normalesFeriado + 2 * horasAl100) * baseHora);
+  const nocturnidad = centavos(
+    horasNocturnas * basico * 0.001 * (1 + antigAnios / 100)
+  );
+
+  const remunerativo = centavos(
+    basico + presentismo + antiguedad + extras50 + pagoFeriados + nocturnidad
+  );
+  const noRemunerativo = centavos(viatico + noRem);
+  const bruto = centavos(remunerativo + noRemunerativo);
+
+  // Redondeo concepto por concepto, como en el recibo.
+  const jub = centavos(remunerativo * 0.11);
+  const ley = centavos(remunerativo * 0.03);
+  const obraSocial = centavos(remunerativo * 0.03);
+  const osNoRem = centavos(noRem * 0.03);
+
+  // No afiliado: aporte solidario 2% del básico.
+  // Afiliado: cuota sindical 3% sobre remunerativos + suma no remunerativa de acuerdo.
+  const solidario = afiliado ? 0 : centavos(basico * 0.02);
+  const cuotaSindical = afiliado ? centavos((remunerativo + noRem) * 0.03) : 0;
+
+  const descuentosSinEmbargo = centavos(
+    jub + ley + obraSocial + solidario + cuotaSindical + osNoRem
+  );
+
+  // Según el recibo real de agosto 2026, el embargo porcentual se calcula
+  // sobre el bruto menos Jubilación, Ley 19.032, Obra Social y APOS sobre
+  // la suma no remunerativa. El aporte solidario/cuota sindical se descuenta
+  // aparte y NO reduce la base del embargo.
+  const baseEmbargo = centavos(bruto - jub - ley - obraSocial - osNoRem);
+  const embargo = centavos(baseEmbargo * (embargoPct / 100));
+
+  const totalDescuentos = centavos(descuentosSinEmbargo + embargo);
+  const neto = centavos(bruto - totalDescuentos);
+
+  document.getElementById('rMes').textContent = nombresMes[mes];
+  setMoney('rBasico', basico);
+  setMoney('rPresentismo', presentismo);
+  document.getElementById('presentismoLabel').textContent = falto ? 'Presentismo perdido por falta' : 'Adic. presentismo';
+  setMoney('rAntiguedad', antiguedad);
+  setMoney('rExtras', extras50);
+  setMoney('rFeriados', pagoFeriados);
+  setMoney('rNoche', nocturnidad);
+  setMoney('rViatico', viatico);
+  document.getElementById('detalleEnfermedad').style.display = enfermo ? 'block' : 'none';
+  document.getElementById('eDias').textContent = enfermo;
+  document.getElementById('eHoras').textContent = horasEnfermo + ' h';
+  setMoney('eHora', baseHora);
+  setMoney('ePago', centavos(horasEnfermo * baseHora));
+  setMoney('eViatico', e.viatico);
+  setMoney('eDiario', centavos(e.viatico / 25));
+  setMoney('eDescuento', -centavos(e.viatico - viatico));
+  setMoney('eRestante', viatico);
+
+  setMoney('rNoRem', noRem);
+  setMoney('rBruto', bruto);
+
+  setMoney('dJub', jub);
+  setMoney('dLey', ley);
+  setMoney('dOS', obraSocial);
+  setMoney('dSolidario', solidario);
+  setMoney('dSindicato', cuotaSindical);
+  setMoney('dOSNoRem', osNoRem);
+  setMoney('dEmbargo', embargo);
+  setMoney('dTotal', totalDescuentos);
+  setMoney('rNeto', neto);
+
+  const sacBruto = centavos(remunerativo / 2);
+  const sacJub = centavos(sacBruto * 0.11);
+  const sacLey = centavos(sacBruto * 0.03);
+  const sacOS = centavos(sacBruto * 0.03);
+  const sacSind = afiliado ? centavos(sacBruto * 0.03) : 0;
+  const sacEmb = centavos((sacBruto - sacJub - sacLey - sacOS) * embargoPct / 100);
+  const sacDesc = centavos(sacJub + sacLey + sacOS + sacSind + sacEmb);
+  const sacNeto = centavos(sacBruto - sacDesc);
+  for (const [id, val] of Object.entries({sBruto:sacBruto,sJub:sacJub,sLey:sacLey,sOS:sacOS,sSind:sacSind,sEmb:sacEmb,sDesc:sacDesc,sNeto:sacNeto})) setMoney(id,val);
+
+  el('filaNoche').hidden = horasNocturnas === 0;
+  const h = valor => valor.toLocaleString('es-AR', { maximumFractionDigits: 6 }) + ' h';
+  const detalle = [
+    'Total del mes: ' + h(horasTotales),
+    'Computables para el umbral de 208 h: ' + h(horasComputables),
+    'Extras al 50%: ' + h(horasExtra50)
+  ];
+  if (normalesFeriado) detalle.push('Feriados: ' + h(normalesFeriado) + ' normales + ' + h(horasAl100) + ' al 100%');
+  if (enfermo) detalle.push('Parte enfermo incluido: ' + h(horasEnfermo));
+  if (horasNocturnas) {
+    const minutos = Math.round(horasNocturnas * 60);
+    detalle.push('Nocturnidad: ' + Math.floor(minutos / 60) + ' h ' + (minutos % 60) + ' min');
+  }
+  el('detalleHoras').textContent = detalle.join(' · ');
+  el('resultado').hidden = false;
+  mostrarNeto('rNeto');
+}
+
+function mostrarNeto(id) {
+  const destino = document.getElementById(id).closest('.neto');
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    destino.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+  }));
+}
+
+function pestana(a){
+ document.getElementById('panelS').hidden=a; document.getElementById('panelA').hidden=!a;
+ document.getElementById('tabS').setAttribute('aria-selected',String(!a)); document.getElementById('tabA').setAttribute('aria-selected',String(a));
+}
+function calcularRapido(){
+ const el=id=>document.getElementById(id), e=escalas[el('qMes').value], net=Number(el('qNeto').value), p=Number(el('qPct').value)/100, af=el('qAf').checked;
+ el('qResultado').hidden=true; el('qError').textContent='';
+ const factor=.83*(1-p)-(af?.03:0);
+ const fijo=(e.viatico+e.noRem*.97)*(1-p)-(af?e.noRem*.03:e.basico*.02);
+ if(!Number.isFinite(net)||net<=0||p<0||p>=1||factor<=0){el('qError').textContent='Ingresá un sueldo y un porcentaje de embargo válidos.';return;}
+ const rem=centavos((net-fijo)/factor);
+ if(rem<=0){el('qError').textContent='El sueldo ingresado no permite reconstruir una remuneración positiva con estas escalas.';return;}
+ const bruto=centavos(rem/2), jub=centavos(bruto*.11), ley=centavos(bruto*.03), os=centavos(bruto*.03), sind=af?centavos(bruto*.03):0, emb=el('qAplica').checked?centavos((bruto-jub-ley-os)*p):0, desc=centavos(jub+ley+os+sind+emb);
+ for(const [id,val] of Object.entries({Rem:rem,Bruto:bruto,Jub:jub,Ley:ley,OS:os,Sind:sind,Emb:emb,Desc:desc,Final:bruto-desc}))setMoney('q'+id,val);
+ el('qResultado').hidden=false;
+ mostrarNeto('qFinal');
+}
+</script>
+</body>
+</html>
