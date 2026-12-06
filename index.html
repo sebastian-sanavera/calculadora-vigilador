@@ -706,7 +706,16 @@ let pulsoNeto;
 function mostrarNeto(id) {
   const destino = document.getElementById(id).closest('.neto');
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  destino.tabIndex = -1;
+  destino.focus({ preventScroll: true });
+  const centrar = () => destino.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
+  centrar();
+  // Android puede terminar de cerrar el teclado después de mostrar el resultado.
+  const ventana = window.visualViewport;
+  ventana?.addEventListener('resize', centrar);
+  setTimeout(() => ventana?.removeEventListener('resize', centrar), 600);
   requestAnimationFrame(() => requestAnimationFrame(() => {
+    centrar();
     const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
     observadorNeto?.disconnect();
     pulsoNeto?.cancel();
@@ -722,7 +731,7 @@ function mostrarNeto(id) {
       }, { rootMargin: '0px', threshold: 0.5 });
       observadorNeto.observe(destino);
     }
-    destino.scrollIntoView({ behavior: reducir ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+
   }));
 }
 
