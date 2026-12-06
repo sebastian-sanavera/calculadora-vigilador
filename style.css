@@ -1,0 +1,186 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #0b0d0f;
+  color: #e8e8e8;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 18px;
+}
+.app {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+h1 {
+  margin: 6px 0 4px;
+  font-size: 24px;
+  text-align: center;
+}
+.sub {
+  margin: 0 0 20px;
+  text-align: center;
+  color: #81878d;
+  font-size: 13px;
+}
+.card {
+  background: #15181b;
+  border: 1px solid #262a2e;
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 14px;
+}
+.section-title {
+  color: #b2b7bc;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.turno {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.turno input { position: absolute; opacity: 0; }
+.turno input:focus-visible + label { outline: 2px solid white; }
+footer { text-align: center; color: #a4a9ae; margin: 24px 0 8px; font-size: 14px; }
+footer small { display: block; margin-top: 4px; }
+#errorSueldo { color: #ffaca4; font-size: 14px; }
+.turno label {
+  display: block;
+  padding: 12px;
+  background: #25292d;
+  border: 1px solid #34393e;
+  border-radius: 10px;
+  text-align: center;
+  color: #a4a9ae;
+  cursor: pointer;
+  font-weight: bold;
+}
+.turno input:checked + label {
+  color: #39ff88;
+  border-color: #39ff88;
+  background: #16231c;
+}
+.field {
+  margin-bottom: 13px;
+}
+.field:last-child { margin-bottom: 0; }
+label.field-label {
+  display: block;
+  color: #989ea4;
+  font-size: 13px;
+  margin: 0 0 6px 2px;
+}
+input[type="number"], select {
+  width: 100%;
+  border: 1px solid #353a3f;
+  background: #25292d;
+  color: #39ff88;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 17px;
+  outline: none;
+}
+input[type="number"]:focus, select:focus {
+  border-color: #39ff88;
+}
+select option {
+  background: #25292d;
+  color: #39ff88;
+}
+.check-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #9da3a8;
+  font-size: 14px;
+  padding: 5px 1px;
+}
+.check-row input {
+  width: 19px;
+  height: 19px;
+  accent-color: #39ff88;
+}
+button {
+  width: 100%;
+  border: 1px solid #39ff88;
+  background: #153721;
+  color: #39ff88;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 13px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:active { transform: scale(.99); }
+#camposDias, #camposHoras, #detalleFeriados { margin-bottom: 13px; }
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #292d31;
+  font-size: 14px;
+}
+.row:last-child { border-bottom: 0; }
+.row span:first-child { color: #969ca2; }
+.money {
+  color: #39ff88;
+  font-weight: bold;
+  text-align: right;
+  white-space: nowrap;
+}
+.total {
+  margin-top: 8px;
+  padding-top: 13px;
+  border-top: 1px solid #454b51;
+  font-size: 16px;
+}
+.neto {
+  background: #102218;
+  border: 1px solid #2b7449;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.neto .row {
+  border: 0;
+  padding: 0;
+  font-size: 18px;
+}
+.note {
+  color: #6f767c;
+  font-size: 11px;
+  line-height: 1.45;
+  margin-top: 14px;
+}
+.mini {
+  color: #72797f;
+  font-size: 11px;
+  margin-top: 6px;
+}
+   .tabs {display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:#25292d;color:#aaa;border:1px solid #34393e;margin:0}.tabs button[aria-selected="true"]{color:#39ff88;border-color:#39ff88;background:#16231c} [hidden]{display:none!important}
+body {background:#10151c;color:#eef1f5;color-scheme:dark}
+h1 {font-size:clamp(23px,6vw,32px);letter-spacing:-.045em;text-align:left}
+.sub {text-align:left;color:#a9b3c0;line-height:1.55}
+.card {background:#19212b;border-color:#34404c;border-radius:14px}
+.mini,.note,label.field-label,.check-row {color:#b6c0ca}
+.mini {font-size:13px;line-height:1.5}
+input[type="number"],select {background:#101820;color:#edf2f7;border-color:#495663}
+.tabs button[aria-selected="true"],.turno input:checked + label {background:#293849;border-color:#94bde6;color:#eef5ff}
+#cambiarVista {display:block;width:auto;margin:0 0 15px auto;background:transparent;color:#b3cfee;border:0;padding:8px 0;font-size:14px;text-decoration:underline}
+#barra {width:100%;height:6px;accent-color:#9acbfa;margin:8px 0 25px}
+#avance {font-size:13px;color:#acc5df}
+.guiado #preguntas {padding:24px 20px;min-height:240px}
+.guiado label.field-label {font-size:24px;font-weight:700;color:#f1f4f8;line-height:1.2;margin-bottom:18px}
+.guiado input[type="number"] {font-size:32px;text-align:center}
+.guiado select {font-size:20px}
+.guiado [data-otro-paso],.guiado > section:first-child {display:none!important}
+.acciones {display:flex;gap:10px}
+#seguir {background:#abd1f6;color:#142334;border:0}
+#atras {width:auto;background:transparent;border-color:#536374;color:#d4deea}
+#formSueldo:not(.guiado) #preguntas > .field {padding-bottom:10px;border-bottom:1px solid #34404c}
+#resultado > .card:first-child, #qResultado { margin-top: 14px; }
+footer a { display: inline-block; padding: 10px; color: #b3cfee; }
