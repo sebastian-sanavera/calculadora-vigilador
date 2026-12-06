@@ -20,7 +20,7 @@ function actualizarCampos() {
   el('camposDias').hidden = porHoras;
   el('camposHoras').hidden = !porHoras;
 
-  const maxDias = diasPorMes[el('mes').value];
+  const maxDias = diasPorMes[el('mes').value] ?? 31;
   for (const id of ['dias', 'noches', 'feriados', 'enfermo']) el(id).max = maxDias;
   el('horas').max = maxDias * 24;
   const contenedor = el('detalleFeriados');
@@ -201,6 +201,7 @@ function calcular() {
   };
 
   limpiarResultado();
+  if (!el('mes').reportValidity()) return;
   const jornada = leerJornada();
   if (!jornada) return;
   const { horasTotales, horasNocturnas, normalesFeriado, horasAl100, enfermo, horasEnfermo } = jornada;
@@ -360,6 +361,7 @@ function pestana(a){
 function calcularRapido(){
  const el=id=>document.getElementById(id), e=escalas[el('qMes').value], net=Number(el('qNeto').value), p=Number(el('qPct').value)/100, af=el('qAf').checked;
  el('qResultado').hidden=true; el('qError').textContent='';
+ if (!el('qMes').reportValidity()) return;
  const factor=.83*(1-p)-(af?.03:0);
  const fijo=(e.viatico+e.noRem*.97)*(1-p)-(af?e.noRem*.03:e.basico*.02);
  if(!Number.isFinite(net)||net<=0||p<0||p>=1||factor<=0){el('qError').textContent='Ingresá un sueldo y un porcentaje de embargo válidos.';return;}
