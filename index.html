@@ -34,9 +34,10 @@
       <progress id="barra" max="9" value="1"></progress>
       <div class="field">
         <label class="field-label" for="mes">Mes de liquidación</label>
-        <select id="mes">
+        <select id="mes" required>
+          <option value="" selected disabled>Elegí el mes</option>
           <option value="julio">Julio 2026</option>
-          <option value="agosto" selected>Agosto 2026</option>
+          <option value="agosto">Agosto 2026</option>
           <option value="septiembre">Septiembre 2026</option>
           <option value="octubre">Octubre 2026</option>
           <option value="noviembre">Noviembre 2026</option>
@@ -175,9 +176,10 @@
     <div id="panelA" hidden>
       <section class="card">
         <div class="section-title">Cálculo rápido de aguinaldo</div>
-        <div class="field"><label class="field-label" for="qMes">Mes del mejor sueldo</label><select id="qMes">
+        <div class="field"><label class="field-label" for="qMes">Mes del mejor sueldo</label><select id="qMes" required>
+          <option value="" selected disabled>Elegí el mes</option>
           <option value="julio">Julio 2026</option>
-          <option value="agosto" selected>Agosto 2026</option>
+          <option value="agosto">Agosto 2026</option>
           <option value="septiembre">Septiembre 2026</option>
           <option value="octubre">Octubre 2026</option>
           <option value="noviembre">Noviembre 2026</option>
