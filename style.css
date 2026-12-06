@@ -12,15 +12,11 @@ body {
   margin: 0 auto;
 }
 h1 {
-  margin: 6px 0 4px;
-  font-size: 24px;
-  text-align: center;
-}
-.sub {
-  margin: 0 0 20px;
-  text-align: center;
-  color: #81878d;
-  font-size: 13px;
+  margin: 0 0 8px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 400;
+  color: #707b86;
 }
 .card {
   background: #15181b;
@@ -163,8 +159,6 @@ button:active { transform: scale(.99); }
 }
    .tabs {display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:#25292d;color:#aaa;border:1px solid #34393e;margin:0}.tabs button[aria-selected="true"]{color:#39ff88;border-color:#39ff88;background:#16231c} [hidden]{display:none!important}
 body {background:#10151c;color:#eef1f5;color-scheme:dark}
-h1 {font-size:clamp(23px,6vw,32px);letter-spacing:-.045em;text-align:left}
-.sub {text-align:left;color:#a9b3c0;line-height:1.55}
 .card {background:#19212b;border-color:#34404c;border-radius:14px}
 .mini,.note,label.field-label,.check-row {color:#b6c0ca}
 .mini {font-size:13px;line-height:1.5}
