@@ -214,11 +214,6 @@
           <input id="dias" type="number" min="0" step="1" value="0" inputmode="numeric" required>
           <div class="mini">Incluí los feriados trabajados y los días de parte enfermo. Las guardias son de 12 h.</div>
         </div>
-        <div class="field">
-          <label class="field-label" for="noches">Días trabajados de noche</label>
-          <input id="noches" type="number" min="0" step="1" value="0" inputmode="numeric" required>
-          <div class="mini">De los días totales, ¿cuántas guardias fueron de noche? Cada una aporta 8 h 45 min de nocturnidad. Incluí los feriados que trabajaste de noche.</div>
-        </div>
       </div>
       <div id="camposHoras" hidden>
         <div class="field">
@@ -226,22 +221,11 @@
           <input id="horas" type="number" min="0" step="any" value="0" inputmode="decimal" required>
           <div class="mini">Incluí las horas de feriados y las 8 h pagas por cada día de parte enfermo.</div>
         </div>
-        <div class="field">
-          <label class="field-label" for="cargaNoche">¿Cómo querés cargar la nocturnidad?</label>
-          <select id="cargaNoche">
-            <option value="horas">Por horas nocturnas reales</option>
-            <option value="guardias">Por guardias nocturnas habituales</option>
-          </select>
-        </div>
-        <div class="field" id="campoHorasNoche">
-          <label class="field-label" for="horasNoche">Horas nocturnas reales</label>
-          <input id="horasNoche" type="number" min="0" step="any" value="0" inputmode="decimal" required>
-          <div class="mini">Usá horas decimales. Por ejemplo, 8 h 45 min equivalen a 8,75.</div>
-        </div>
-        <div class="field" id="campoGuardias" hidden>
-          <label class="field-label" for="guardias">Guardias nocturnas habituales (8 h 45 min de nocturnidad)</label>
-          <input id="guardias" type="number" min="0" step="1" value="0" inputmode="numeric" required>
-        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="noches">¿Cuántos días trabajaste de noche?</label>
+        <input id="noches" type="number" min="0" step="1" value="0" inputmode="numeric" required>
+        <div class="mini">Cada turno de noche cuenta como 8 h 45 min de nocturnidad.</div>
       </div>
 
       <div class="field">
@@ -392,14 +376,11 @@ const diasPorMes = { julio: 31, agosto: 31, septiembre: 30, octubre: 31, noviemb
 
 function actualizarCampos() {
   const porHoras = el('porHoras').checked;
-  const porGuardias = el('cargaNoche').value === 'guardias';
   el('camposDias').hidden = porHoras;
   el('camposHoras').hidden = !porHoras;
-  el('campoHorasNoche').hidden = porGuardias;
-  el('campoGuardias').hidden = !porGuardias;
 
   const maxDias = diasPorMes[el('mes').value];
-  for (const id of ['dias', 'noches', 'guardias', 'feriados', 'enfermo']) el(id).max = maxDias;
+  for (const id of ['dias', 'noches', 'feriados', 'enfermo']) el(id).max = maxDias;
   el('horas').max = maxDias * 24;
   const contenedor = el('detalleFeriados');
   const cantidad = el('feriados').valueAsNumber;
@@ -468,10 +449,9 @@ function leerJornada() {
     return errorSueldo(el('noches'), 'Las guardias nocturnas no pueden superar los días trabajados. Excluí los de parte enfermo.');
   }
 
-  const campoNoche = porHoras ? (el('cargaNoche').value === 'horas' ? el('horasNoche') : el('guardias')) : el('noches');
-  const horasNocturnas = campoNoche.valueAsNumber * (campoNoche.id === 'horasNoche' ? 1 : horasNochePorGuardia);
+  const horasNocturnas = el('noches').valueAsNumber * horasNochePorGuardia;
   if (horasNocturnas > trabajadas + 1e-9) {
-    return errorSueldo(campoNoche, 'La nocturnidad supera las horas trabajadas. Excluí las horas de parte enfermo.');
+    return errorSueldo(el('noches'), 'La nocturnidad supera las horas trabajadas. Excluí las horas de parte enfermo.');
   }
 
   let normalesFeriado = 0;
@@ -656,11 +636,28 @@ function calcular() {
   mostrarNeto('rNeto');
 }
 
+let observadorNeto;
+let pulsoNeto;
 function mostrarNeto(id) {
   const destino = document.getElementById(id).closest('.neto');
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    destino.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    observadorNeto?.disconnect();
+    pulsoNeto?.cancel();
+    if (id === 'rNeto' && !reducir) {
+      observadorNeto = new IntersectionObserver(([entrada], observador) => {
+        if (entrada.intersectionRatio < 0.5) return;
+        observador.disconnect();
+        pulsoNeto = destino.animate([
+          { backgroundColor: '#102218', borderColor: '#2b7449' },
+          { backgroundColor: '#20452e', borderColor: '#60df93', offset: 0.5 },
+          { backgroundColor: '#102218', borderColor: '#2b7449' }
+        ], { duration: 850, iterations: 3, easing: 'ease-in-out' });
+      }, { rootMargin: '0px', threshold: 0.5 });
+      observadorNeto.observe(destino);
+    }
+    destino.scrollIntoView({ behavior: reducir ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
   }));
 }
 
