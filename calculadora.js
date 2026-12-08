@@ -355,9 +355,18 @@ function mostrarNeto(id) {
 }
 
 function pestana(a){
+ window.scrollTo(0, 0);
  document.getElementById('panelS').hidden=a; document.getElementById('panelA').hidden=!a;
  document.getElementById('tabS').setAttribute('aria-selected',String(!a)); document.getElementById('tabA').setAttribute('aria-selected',String(a));
 }
+function leerPesos(valor) {
+  const texto = valor.trim().replace(/^(?:ARS\s*)?\$\s*/i, '');
+  if (/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?$/.test(texto)) {
+    return Number(texto.replace(/\./g, '').replace(',', '.'));
+  }
+  return /^\d+\.\d{1,2}$/.test(texto) ? Number(texto) : NaN;
+}
+
 function calcularRapido() {
   el('qResultado').hidden = true;
   el('qError').textContent = '';
@@ -366,8 +375,8 @@ function calcularRapido() {
   const campos = [el('qMes'), importe, el('qPctSac')];
   if (!directo) campos.push(el('qPct'));
   if (!campos.every(campo => campo.reportValidity())) return;
-  let rem = importe.valueAsNumber;
-  if (!(rem > 0)) {
+  let rem = leerPesos(importe.value);
+  if (!Number.isFinite(rem) || rem <= 0) {
     el('qError').textContent = 'Ingresá un importe mayor a cero.';
     return;
   }

@@ -69,7 +69,7 @@ label.field-label {
   font-size: 13px;
   margin: 0 0 6px 2px;
 }
-input[type="number"], select {
+input[type="number"], .importe, select {
   width: 100%;
   border: 1px solid #353a3f;
   background: #25292d;
@@ -79,7 +79,7 @@ input[type="number"], select {
   font-size: 17px;
   outline: none;
 }
-input[type="number"]:focus, select:focus {
+input[type="number"]:focus, .importe:focus, select:focus {
   border-color: #39ff88;
 }
 select option {
@@ -162,7 +162,7 @@ body {background:#10151c;color:#eef1f5;color-scheme:dark}
 .card {background:#19212b;border-color:#34404c;border-radius:14px}
 .mini,.note,label.field-label,.check-row {color:#b6c0ca}
 .mini {font-size:13px;line-height:1.5}
-input[type="number"],select {background:#101820;color:#edf2f7;border-color:#495663}
+input[type="number"], .importe,select {background:#101820;color:#edf2f7;border-color:#495663}
 .tabs button[aria-selected="true"],.turno input:checked + label {background:#293849;border-color:#94bde6;color:#eef5ff}
 #cambiarVista {display:block;width:auto;margin:0 0 15px auto;background:transparent;color:#b3cfee;border:0;padding:8px 0;font-size:14px;text-decoration:underline}
 #barra {width:100%;height:6px;accent-color:#9acbfa;margin:8px 0 25px}
@@ -178,3 +178,21 @@ input[type="number"],select {background:#101820;color:#edf2f7;border-color:#4956
 #formSueldo:not(.guiado) #preguntas > .field {padding-bottom:10px;border-bottom:1px solid #34404c}
 #resultado > .card:first-child, #qResultado { margin-top: 14px; }
 footer a { display: inline-block; padding: 10px; color: #b3cfee; }
+
+body { background:#080808; color:#fafafa; padding:0 0 calc(104px + env(safe-area-inset-bottom)); }
+.app { background:#191919; border-radius:0 0 22px 22px; padding:0 16px 16px; }
+.portada { height:clamp(92px,19vw,140px); margin:0 -16px; background:radial-gradient(ellipse at 86% -95%,#888 0%,#303030 48%,transparent 49%),linear-gradient(125deg,#050505,#232323); }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#panelS,#panelA { position:relative; margin:-14px -16px 0; padding:18px 16px 0; border-radius:20px 20px 0 0; background:#191919; }
+.card { background:#212121; border-color:#353535; border-radius:20px; }
+input[type="number"], .importe, select { background:#303030; border-color:#474747; color:white; }
+#seguir,#calcularAguinaldo { background:#fafafa; color:#161616; border:0; border-radius:32px; }
+#cambiarVista, footer a, #avance { color:#ccc; }
+#barra { accent-color:white; }
+.tabs { position:fixed; z-index:10; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(292px,88vw); padding:5px; margin:0; gap:4px; border:1px solid #4c4c4c; border-radius:40px; background:#202020; box-shadow:0 5px 20px #0008; }
+.tabs button { display:grid; justify-items:center; gap:4px; padding:7px; border:0; border-radius:32px; background:transparent; font-size:13px; color:#bbb; }
+.tabs button[aria-selected="true"] { background:#414141; color:white; }
+.ico-sueldo,.ico-sac { display:block; position:relative; width:20px; height:16px; border:2px solid currentColor; border-radius:3px; }
+.ico-sueldo::after { content:""; position:absolute; right:0; top:4px; width:6px; height:4px; border:1px solid currentColor; }
+.ico-sac::after { content:""; position:absolute; left:3px; right:3px; top:3px; height:3px; border-block:1px solid currentColor; }
+html { scroll-padding-bottom:90px; }

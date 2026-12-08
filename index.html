@@ -9,9 +9,10 @@
 
 <body>
   <main class="app">
-    <h1>calculadora sueldo</h1>
+    <div class="portada" aria-hidden="true"></div>
+    <h1 class="sr-only">Calculadora sueldo</h1>
 
-    <nav class="tabs" aria-label="Calculadoras"><button id="tabS" type="button" aria-selected="true">Sueldo</button><button id="tabA" type="button" aria-selected="false">Aguinaldo</button></nav>
+    <nav class="tabs" aria-label="Calculadoras"><button id="tabS" type="button" aria-selected="true"><span aria-hidden="true" class="ico-sueldo"></span>Sueldo</button><button id="tabA" type="button" aria-selected="false"><span aria-hidden="true" class="ico-sac"></span>Aguinaldo</button></nav>
     <div id="panelS">
     <button type="button" id="cambiarVista">Ver formulario completo</button>
     <form id="formSueldo" novalidate>
@@ -188,11 +189,11 @@
         <label class="check-row"><input type="checkbox" id="qDirecto">Tengo el bruto remunerativo del recibo</label>
         <div class="field" id="qCampoBruto" hidden>
           <label class="field-label" for="qImporteBruto">Bruto remunerativo ($)</label>
-          <input id="qImporteBruto" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+          <input id="qImporteBruto" class="importe" type="text" inputmode="decimal" required>
           <div class="mini">Ingresá el total remunerativo del mejor mes del semestre, no el total de haberes ni lo depositado.</div>
         </div>
         <div id="qDeposito">
-        <div class="field"><label class="field-label" for="qNeto">Sueldo depositado ($)</label><input id="qNeto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 1588000"></div>
+        <div class="field"><label class="field-label" for="qNeto">Sueldo depositado ($)</label><input id="qNeto" class="importe" type="text" inputmode="decimal" placeholder="Ej. 1588000"></div>
         <div class="field"><label class="field-label" for="qPct">Embargo ya descontado del sueldo (%)</label><input id="qPct" type="number" min="0" max="99.99" step="0.01" value="0"><div class="mini">Si el importe que ingresaste todavía no tiene el descuento, dejá 0.</div></div>
         </div>
         <label class="check-row"><input type="checkbox" id="qAf">Afiliado a UPSRA</label>
