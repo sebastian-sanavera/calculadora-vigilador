@@ -358,21 +358,56 @@ function pestana(a){
  document.getElementById('panelS').hidden=a; document.getElementById('panelA').hidden=!a;
  document.getElementById('tabS').setAttribute('aria-selected',String(!a)); document.getElementById('tabA').setAttribute('aria-selected',String(a));
 }
-function calcularRapido(){
- const el=id=>document.getElementById(id), e=escalas[el('qMes').value], net=Number(el('qNeto').value), p=Number(el('qPct').value)/100, af=el('qAf').checked;
- el('qResultado').hidden=true; el('qError').textContent='';
- if (!el('qMes').reportValidity()) return;
- const factor=.83*(1-p)-(af?.03:0);
- const fijo=(e.viatico+e.noRem*.97)*(1-p)-(af?e.noRem*.03:e.basico*.02);
- if(!Number.isFinite(net)||net<=0||p<0||p>=1||factor<=0){el('qError').textContent='Ingresá un sueldo y un porcentaje de embargo válidos.';return;}
- const rem=centavos((net-fijo)/factor);
- if(rem<=0){el('qError').textContent='El sueldo ingresado no permite reconstruir una remuneración positiva con estas escalas.';return;}
- const bruto=centavos(rem/2), jub=centavos(bruto*.11), ley=centavos(bruto*.03), os=centavos(bruto*.03), sind=af?centavos(bruto*.03):0, emb=el('qAplica').checked?centavos((bruto-jub-ley-os)*p):0, desc=centavos(jub+ley+os+sind+emb);
- for(const [id,val] of Object.entries({Rem:rem,Bruto:bruto,Jub:jub,Ley:ley,OS:os,Sind:sind,Emb:emb,Desc:desc,Final:bruto-desc}))setMoney('q'+id,val);
- el('qResultado').hidden=false;
- mostrarNeto('qFinal');
+function calcularRapido() {
+  el('qResultado').hidden = true;
+  el('qError').textContent = '';
+  const directo = el('qDirecto').checked;
+  const importe = el(directo ? 'qImporteBruto' : 'qNeto');
+  const campos = [el('qMes'), importe, el('qPctSac')];
+  if (!directo) campos.push(el('qPct'));
+  if (!campos.every(campo => campo.reportValidity())) return;
+  let rem = importe.valueAsNumber;
+  if (!(rem > 0)) {
+    el('qError').textContent = 'Ingresá un importe mayor a cero.';
+    return;
+  }
+  const afiliado = el('qAf').checked;
+  if (!directo) {
+    const escala = escalas[el('qMes').value];
+    const p = Number(el('qPct').value) / 100;
+    const factor = 0.83 * (1 - p) - (afiliado ? 0.03 : 0);
+    const fijo = (escala.viatico + escala.noRem * 0.97) * (1 - p)
+      - (afiliado ? escala.noRem * 0.03 : escala.basico * 0.02);
+    rem = factor > 0 ? centavos((rem - fijo) / factor) : 0;
+    if (rem <= 0) {
+      el('qError').textContent = 'Los datos ingresados no permiten reconstruir un remunerativo positivo.';
+      return;
+    }
+  }
+  const bruto = centavos(rem / 2);
+  const jub = centavos(bruto * 0.11);
+  const ley = centavos(bruto * 0.03);
+  const os = centavos(bruto * 0.03);
+  const sind = afiliado ? centavos(bruto * 0.03) : 0;
+  const porcentajeSac = Number(el('qPctSac').value) / 100;
+  const emb = centavos((bruto - jub - ley - os) * porcentajeSac);
+  const desc = centavos(jub + ley + os + sind + emb);
+  const conceptos = { Rem: rem, Bruto: bruto, Jub: jub, Ley: ley, OS: os, Sind: sind, Emb: emb, Desc: desc, Final: centavos(bruto - desc) };
+  for (const [id, valor] of Object.entries(conceptos)) setMoney('q' + id, valor);
+  el('qResultado').hidden = false;
+  mostrarNeto('qFinal');
 }
 
+el('panelA').addEventListener('input', () => {
+  el('qResultado').hidden = true;
+  el('qError').textContent = '';
+});
+el('qDirecto').addEventListener('change', () => {
+  const directo = el('qDirecto').checked;
+  el('qDeposito').hidden = directo;
+  el('qNotaDeposito').hidden = directo;
+  el('qCampoBruto').hidden = !directo;
+});
 el('tabS').addEventListener('click', () => pestana(false));
 el('tabA').addEventListener('click', () => pestana(true));
 el('calcularAguinaldo').addEventListener('click', calcularRapido);
