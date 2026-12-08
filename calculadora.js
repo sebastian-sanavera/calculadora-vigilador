@@ -370,38 +370,29 @@ function leerPesos(valor) {
 function calcularRapido() {
   el('qResultado').hidden = true;
   el('qError').textContent = '';
-  const directo = el('qDirecto').checked;
-  const importe = el(directo ? 'qImporteBruto' : 'qNeto');
+  const importe = el('qNeto');
   const campos = [el('qMes'), importe, el('qPctSac')];
-  if (!directo) campos.push(el('qPct'));
   if (!campos.every(campo => campo.reportValidity())) return;
-  let rem = leerPesos(importe.value);
-  if (!Number.isFinite(rem) || rem <= 0) {
+  const neto = leerPesos(importe.value);
+  if (!Number.isFinite(neto) || neto <= 0) {
     el('qError').textContent = 'Ingresá un importe mayor a cero.';
     return;
   }
-  const afiliado = el('qAf').checked;
-  if (!directo) {
-    const escala = escalas[el('qMes').value];
-    const p = Number(el('qPct').value) / 100;
-    const factor = 0.83 * (1 - p) - (afiliado ? 0.03 : 0);
-    const fijo = (escala.viatico + escala.noRem * 0.97) * (1 - p)
-      - (afiliado ? escala.noRem * 0.03 : escala.basico * 0.02);
-    rem = factor > 0 ? centavos((rem - fijo) / factor) : 0;
-    if (rem <= 0) {
-      el('qError').textContent = 'Los datos ingresados no permiten reconstruir un remunerativo positivo.';
-      return;
-    }
+  const escala = escalas[el('qMes').value];
+  const fijo = escala.viatico + escala.noRem * 0.97 - escala.basico * 0.02;
+  const rem = centavos((neto - fijo) / 0.83);
+  if (rem <= 0) {
+    el('qError').textContent = 'El importe ingresado no permite estimar un remunerativo positivo.';
+    return;
   }
   const bruto = centavos(rem / 2);
   const jub = centavos(bruto * 0.11);
   const ley = centavos(bruto * 0.03);
   const os = centavos(bruto * 0.03);
-  const sind = afiliado ? centavos(bruto * 0.03) : 0;
   const porcentajeSac = Number(el('qPctSac').value) / 100;
   const emb = centavos((bruto - jub - ley - os) * porcentajeSac);
-  const desc = centavos(jub + ley + os + sind + emb);
-  const conceptos = { Rem: rem, Bruto: bruto, Jub: jub, Ley: ley, OS: os, Sind: sind, Emb: emb, Desc: desc, Final: centavos(bruto - desc) };
+  const desc = centavos(jub + ley + os + emb);
+  const conceptos = { Rem: rem, Bruto: bruto, Jub: jub, Ley: ley, OS: os, Emb: emb, Desc: desc, Final: centavos(bruto - desc) };
   for (const [id, valor] of Object.entries(conceptos)) setMoney('q' + id, valor);
   el('qResultado').hidden = false;
   mostrarNeto('qFinal');
@@ -410,12 +401,6 @@ function calcularRapido() {
 el('panelA').addEventListener('input', () => {
   el('qResultado').hidden = true;
   el('qError').textContent = '';
-});
-el('qDirecto').addEventListener('change', () => {
-  const directo = el('qDirecto').checked;
-  el('qDeposito').hidden = directo;
-  el('qNotaDeposito').hidden = directo;
-  el('qCampoBruto').hidden = !directo;
 });
 el('tabS').addEventListener('click', () => pestana(false));
 el('tabA').addEventListener('click', () => pestana(true));
