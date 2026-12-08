@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Calculadora de Sueldo y Aguinaldo para Vigiladores</title>
-  <link rel="stylesheet" href="./style.css?v=teclado2">
+  <link rel="stylesheet" href="./style.css?v=asistente1">
 </head>
 
 <body>
@@ -36,12 +36,6 @@
         <label class="field-label" for="mes">Mes de liquidación</label>
         <select id="mes" required>
           <option value="" selected disabled>Elegí el mes</option>
-          <option value="julio">Julio 2026</option>
-          <option value="agosto">Agosto 2026</option>
-          <option value="septiembre">Septiembre 2026</option>
-          <option value="octubre">Octubre 2026</option>
-          <option value="noviembre">Noviembre 2026</option>
-          <option value="diciembre">Diciembre 2026</option>
         </select>
       </div>
 
@@ -178,12 +172,6 @@
         <div class="section-title">Cálculo rápido de aguinaldo</div>
         <div class="field"><label class="field-label" for="qMes">Mes del mejor sueldo</label><select id="qMes" required>
           <option value="" selected disabled>Elegí el mes</option>
-          <option value="julio">Julio 2026</option>
-          <option value="agosto">Agosto 2026</option>
-          <option value="septiembre">Septiembre 2026</option>
-          <option value="octubre">Octubre 2026</option>
-          <option value="noviembre">Noviembre 2026</option>
-          <option value="diciembre">Diciembre 2026</option>
         </select></div>
         <div class="field"><label class="field-label" for="qNeto">Mejor sueldo neto antes del embargo ($)</label><input id="qNeto" class="importe" type="text" inputmode="decimal" placeholder="Ej. 2.124.709,95" required></div>
         <div class="field"><label class="field-label" for="qPctSac">Descuento del aguinaldo (%)</label><input id="qPctSac" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal"></div>
@@ -192,11 +180,30 @@
       <div id="qError" class="note" role="alert"></div>
       <section id="qResultado" class="card" hidden><div class="row"><span>Remunerativo del mejor mes</span><span class="money" id="qRem"></span></div><div class="row"><span>Aguinaldo bruto</span><span class="money" id="qBruto"></span></div><div class="row"><span>Jubilación 11%</span><span class="money" id="qJub"></span></div><div class="row"><span>Ley 19.032 · 3%</span><span class="money" id="qLey"></span></div><div class="row"><span>Obra social 3%</span><span class="money" id="qOS"></span></div><div class="row"><span>Embargo SAC</span><span class="money" id="qEmb"></span></div><div class="row"><span>Total descuentos</span><span class="money" id="qDesc"></span></div><div class="neto"><div class="row"><span>AGUINALDO NETO ESTIMADO</span><span class="money" id="qFinal"></span></div></div><div class="mini">Estimación para semestre completo, usando el mejor sueldo remunerativo. Cálculo rápido sin afiliación a UPSRA y con viático y suma no remunerativa completos. No incluye Ganancias, topes ni aporte solidario adicional sobre SAC.</div></section>
     </div>
-    <footer id="panelI" aria-label="Información de la aplicación" hidden>Desarrollado por Sebastián Sanavera<small>Hecho con HTML, CSS y JavaScript</small>
-      <a href="https://github.com/sebastian-sanavera/calculadora-vigilador/blob/main/calculadora.js">Para ver el código fuente, hacé clic acá</a>
-    </footer>
+    <section id="panelI" aria-labelledby="tituloAsistente" hidden>
+      <div class="conversacion">
+        <header class="chat-cabecera"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Avatar del asistente"><defs><linearGradient id="avatarbg" x2="1" y2="1"><stop stop-color="#0e8f76"/><stop offset="1" stop-color="#005c4b"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#avatarbg)"/><path d="M32 14v8" stroke="#c3eadd" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="13" r="3" fill="#e0f9ef"/><rect x="14" y="22" width="36" height="25" rx="9" fill="#d7f4ea"/><circle cx="24" cy="33" r="2.8" fill="#035c4b"/><circle cx="40" cy="33" r="2.8" fill="#035c4b"/><path d="M28 38q4 4 8 0" stroke="#035c4b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          <div><h2 id="tituloAsistente">Asistente del vigilador</h2>
+            <p id="chatEstado" role="status">Sueldo y aguinaldo</p></div>
+        </header>
+        <div id="mensajes" role="log" aria-label="Conversación" aria-live="polite">
+          <div class="burbuja">¿Qué querés calcular?</div>
+        </div>
+        <form id="chatForm">
+          <label class="sr-only" for="chatTexto">Mensaje para el asistente</label>
+          <input id="chatTexto" type="text" maxlength="420" enterkeyhint="send" autocomplete="off" placeholder="Escribí un mensaje…">
+          <button id="chatEnviar" type="submit">Enviar</button>
+        </form>
+      </div>
+      <details class="creditos"><summary>Créditos</summary>
+        <p>Desarrollado por Sebastián Sanavera<br><small>Hecho con HTML, CSS y JavaScript</small></p>
+        <a href="./liquidacion.js" target="_blank" rel="noopener">Ver el código de los cálculos</a>
+      </details>
+    </section>
   </main>
 
-<script src="./calculadora.js?v=teclado2"></script>
+<script src="./liquidacion.js?v=asistente1"></script>
+<script src="./calculadora.js?v=asistente1"></script>
+<script src="./asistente.js?v=asistente1"></script>
 </body>
 </html>

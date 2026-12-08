@@ -2,18 +2,11 @@
 // Cada turno de noche aporta 8 h 45 min de nocturnidad. Por feriado se toman hasta 8 h normales y el resto al 100 %.
 // Para calcular las extras al 50 %, se excluyen las horas al 100 % y se cuenta lo que supera las 208 h mensuales.
 
-const escalas = {
-  julio:      { basico: 1001300, presentismo: 180000, viatico: 505500, noRem: 20000 },
-  agosto:     { basico: 1020300, presentismo: 180000, viatico: 514500, noRem: 30000 },
-  septiembre: { basico: 1037600, presentismo: 180000, viatico: 524000, noRem: 50000 },
-  octubre:    { basico: 1053200, presentismo: 180000, viatico: 534000, noRem: 60000 },
-  noviembre:  { basico: 1069000, presentismo: 180000, viatico: 545000, noRem: 70000 },
-  diciembre:  { basico: 1085000, presentismo: 180000, viatico: 545000, noRem: 120000 }
-};
-
+const { diasPorMes, meses, nombreMes, centavos, leerPesos } = globalThis.Liquidacion;
 const el = id => document.getElementById(id);
-const horasNochePorGuardia = 8.75;
-const diasPorMes = { julio: 31, agosto: 31, septiembre: 30, octubre: 31, noviembre: 30, diciembre: 31 };
+for (const id of ['mes', 'qMes']) {
+  for (const mes of meses) el(id).add(new Option(nombreMes(mes), mes));
+}
 
 function actualizarCampos() {
   const porHoras = el('porHoras').checked;
@@ -109,51 +102,20 @@ function errorSueldo(campo, mensaje) {
   return null;
 }
 
-function leerJornada() {
+function leerDatosSueldo() {
   actualizarCampos();
   for (const campo of el('formSueldo').querySelectorAll('input[type="number"]')) {
     if (!campo.closest('[hidden]') && !campo.validity.valid) {
       return errorSueldo(campo, campo.labels[0].textContent + ' · ' + campo.validationMessage);
     }
   }
-  const porHoras = el('porHoras').checked;
-  const dias = el('dias').valueAsNumber;
-  const enfermo = Number(el('enfermo').value);
-  const feriados = Number(el('feriados').value);
-  const horasEnfermo = enfermo * 8;
-  const horasTotales = porHoras ? el('horas').valueAsNumber : (dias - enfermo) * 12 + horasEnfermo;
-  const trabajadas = horasTotales - horasEnfermo;
-  if (trabajadas < 0) {
-    return errorSueldo(el('enfermo'), 'Los días de parte enfermo superan el total cargado.');
+  const d = { mes: el('mes').value, modo: el('porHoras').checked ? 'horas' : 'dias',
+    falto: el('falto').checked, sindicato: el('sindicato').checked };
+  for (const id of [d.modo, 'enfermo', 'feriados', 'noches', 'antiguedad', 'embargo']) d[id] = Number(el(id).value);
+  if (d.modo === 'horas') {
+    d.horasFeriados = Array.from({length: d.feriados}, (_, i) => el('feriado' + (i + 1)).valueAsNumber);
   }
-  if (feriados + enfermo > (porHoras ? diasPorMes[el('mes').value] : dias)) {
-    return errorSueldo(el('feriados'), 'Los feriados trabajados y los días de parte enfermo superan los días disponibles.');
-  }
-  if (!porHoras && el('noches').valueAsNumber > dias - enfermo) {
-    return errorSueldo(el('noches'), 'Las guardias nocturnas no pueden superar los días trabajados. Excluí los de parte enfermo.');
-  }
-
-  const horasNocturnas = el('noches').valueAsNumber * horasNochePorGuardia;
-  if (horasNocturnas > trabajadas + 1e-9) {
-    return errorSueldo(el('noches'), 'La nocturnidad supera las horas trabajadas. Excluí las horas de parte enfermo.');
-  }
-
-  let normalesFeriado = 0;
-  let horasAl100 = 0;
-  for (let i = 1; i <= feriados; i++) {
-    const duracion = porHoras ? el('feriado' + i).valueAsNumber : 12;
-    if (duracion === 0) return errorSueldo(el('feriado' + i), 'Ingresá una duración mayor a cero para este feriado.');
-    normalesFeriado += Math.min(8, duracion);
-    horasAl100 += Math.max(0, duracion - 8);
-    if (normalesFeriado + horasAl100 > trabajadas + 1e-9) {
-      return errorSueldo(el('feriado' + i), 'Las horas de feriado superan las horas trabajadas. Excluí las horas de parte enfermo.');
-    }
-  }
-  return { horasTotales, horasNocturnas, normalesFeriado, horasAl100, enfermo, horasEnfermo };
-}
-
-function centavos(x) {
-  return Math.round((x + Number.EPSILON) * 100) / 100;
+  return d;
 }
 
 function pesos(x) {
@@ -189,79 +151,22 @@ function activarCamposCero() {
 document.addEventListener('DOMContentLoaded', activarCamposCero);
 
 function calcular() {
-  const mes = document.getElementById('mes').value;
-  const e = escalas[mes];
-
-  const nombresMes = {
-    julio: 'Julio 2026',
-    agosto: 'Agosto 2026',
-    septiembre: 'Septiembre 2026',
-    octubre: 'Octubre 2026',
-    noviembre: 'Noviembre 2026',
-    diciembre: 'Diciembre 2026'
-  };
-
   limpiarResultado();
   if (!el('mes').reportValidity()) return;
-  const jornada = leerJornada();
-  if (!jornada) return;
-  const { horasTotales, horasNocturnas, normalesFeriado, horasAl100, enfermo, horasEnfermo } = jornada;
-  const antigAnios = Number(el('antiguedad').value);
-  const embargoPct = Number(el('embargo').value);
-  const afiliado = el('sindicato').checked;
-  const hayTrabajo = horasTotales > 0;
-
-  const basico = hayTrabajo ? e.basico : 0;
-  const falto = document.getElementById("falto").checked;
-  const presentismo = hayTrabajo && !falto ? e.presentismo : 0;
-  const viatico = hayTrabajo ? centavos(e.viatico * Math.max(0, 25 - enfermo) / 25) : 0;
-  const noRem = hayTrabajo ? e.noRem : 0;
-
-  const antiguedad = centavos(basico * antigAnios / 100);
-
-  // Se conserva el valor hora de escala; la falta solo elimina el adicional mensual.
-  const baseHora = hayTrabajo ? (basico + e.presentismo + antiguedad) / 200 : 0;
-
-  const horasComputables = horasTotales - horasAl100;
-  const horasExtra50 = Math.max(0, horasComputables - 208);
-  const extras50 = centavos(horasExtra50 * baseHora * 1.5);
-  const pagoFeriados = centavos((normalesFeriado + 2 * horasAl100) * baseHora);
-  const nocturnidad = centavos(
-    horasNocturnas * basico * 0.001 * (1 + antigAnios / 100)
-  );
-
-  const remunerativo = centavos(
-    basico + presentismo + antiguedad + extras50 + pagoFeriados + nocturnidad
-  );
-  const noRemunerativo = centavos(viatico + noRem);
-  const bruto = centavos(remunerativo + noRemunerativo);
-
-  // Redondeo concepto por concepto, como en el recibo.
-  const jub = centavos(remunerativo * 0.11);
-  const ley = centavos(remunerativo * 0.03);
-  const obraSocial = centavos(remunerativo * 0.03);
-  const osNoRem = centavos(noRem * 0.03);
-
-  // No afiliado: aporte solidario 2% del básico.
-  // Afiliado: cuota sindical 3% sobre remunerativos + suma no remunerativa de acuerdo.
-  const solidario = afiliado ? 0 : centavos(basico * 0.02);
-  const cuotaSindical = afiliado ? centavos((remunerativo + noRem) * 0.03) : 0;
-
-  const descuentosSinEmbargo = centavos(
-    jub + ley + obraSocial + solidario + cuotaSindical + osNoRem
-  );
-
-  // Según el recibo real de agosto 2026, el embargo porcentual se calcula
-  // sobre el bruto menos Jubilación, Ley 19.032, Obra Social y APOS sobre
-  // la suma no remunerativa. El aporte solidario/cuota sindical se descuenta
-  // aparte y NO reduce la base del embargo.
-  const baseEmbargo = centavos(bruto - jub - ley - obraSocial - osNoRem);
-  const embargo = centavos(baseEmbargo * (embargoPct / 100));
-
-  const totalDescuentos = centavos(descuentosSinEmbargo + embargo);
-  const neto = centavos(bruto - totalDescuentos);
-
-  document.getElementById('rMes').textContent = nombresMes[mes];
+  const datos = leerDatosSueldo();
+  if (!datos) return;
+  let r;
+  try { r = Liquidacion.sueldo(datos); }
+  catch (err) {
+    const id = err.campo === 'horasFeriados' ? 'feriado' + ((err.indice ?? 0) + 1) : err.campo;
+    return errorSueldo(el(id), err.message);
+  }
+  const { mes, enfermo, falto } = datos;
+  const { bruto, totalDescuentos, neto, basico, presentismo, antiguedad, extras50, pagoFeriados,
+    nocturnidad, viatico, noRem, jub, ley, obraSocial, solidario, cuotaSindical, osNoRem, embargo,
+    baseHora, horasTotales, horasNocturnas, normalesFeriado, horasAl100, horasEnfermo,
+    horasComputables, horasExtra50 } = r;
+  document.getElementById('rMes').textContent = nombreMes(mes);
   setMoney('rBasico', basico);
   setMoney('rPresentismo', presentismo);
   document.getElementById('presentismoLabel').textContent = falto ? 'Presentismo perdido por falta' : 'Adic. presentismo';
@@ -274,10 +179,10 @@ function calcular() {
   document.getElementById('eDias').textContent = enfermo;
   document.getElementById('eHoras').textContent = horasEnfermo + ' h';
   setMoney('eHora', baseHora);
-  setMoney('ePago', centavos(horasEnfermo * baseHora));
-  setMoney('eViatico', e.viatico);
-  setMoney('eDiario', centavos(e.viatico / 25));
-  setMoney('eDescuento', -centavos(e.viatico - viatico));
+  setMoney('ePago', r.pagoEnfermo);
+  setMoney('eViatico', r.viaticoEscala);
+  setMoney('eDiario', r.viaticoDiario);
+  setMoney('eDescuento', r.descuentoViatico);
   setMoney('eRestante', viatico);
 
   setMoney('rNoRem', noRem);
@@ -293,16 +198,7 @@ function calcular() {
   setMoney('dTotal', totalDescuentos);
   setMoney('rNeto', neto);
 
-  const sacBruto = centavos(remunerativo / 2);
-  const sacJub = centavos(sacBruto * 0.11);
-  const sacLey = centavos(sacBruto * 0.03);
-  const sacOS = centavos(sacBruto * 0.03);
-  const sacSind = afiliado ? centavos(sacBruto * 0.03) : 0;
-  const sacEmb = centavos((sacBruto - sacJub - sacLey - sacOS) * embargoPct / 100);
-  const sacDesc = centavos(sacJub + sacLey + sacOS + sacSind + sacEmb);
-  const sacNeto = centavos(sacBruto - sacDesc);
-  for (const [id, val] of Object.entries({sBruto:sacBruto,sJub:sacJub,sLey:sacLey,sOS:sacOS,sSind:sacSind,sEmb:sacEmb,sDesc:sacDesc,sNeto:sacNeto})) setMoney(id,val);
-
+  for (const [id, val] of Object.entries(r.sac)) setMoney(id, val);
   el('filaNoche').hidden = horasNocturnas === 0;
   const h = valor => valor.toLocaleString('es-AR', { maximumFractionDigits: 6 }) + ' h';
   const detalle = [
@@ -364,42 +260,20 @@ function pestana(activa) {
   for (const id of ['S','F','A','I']) {
     el('tab' + id).setAttribute('aria-selected', String(id === activa));
   }
+  document.body.classList.toggle('info-abierta', activa === 'I');
+  window.dispatchEvent(new Event('pestana-cambiada'));
   window.scrollTo(0, 0);
 }
-function leerPesos(valor) {
-  const texto = valor.trim().replace(/^(?:ARS\s*)?\$\s*/i, '');
-  if (/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?$/.test(texto)) {
-    return Number(texto.replace(/\./g, '').replace(',', '.'));
-  }
-  return /^\d+\.\d{1,2}$/.test(texto) ? Number(texto) : NaN;
-}
-
 function calcularRapido() {
   el('qResultado').hidden = true;
   el('qError').textContent = '';
   const importe = el('qNeto');
   const campos = [el('qMes'), importe, el('qPctSac')];
   if (!campos.every(campo => campo.reportValidity())) return;
-  const neto = leerPesos(importe.value);
-  if (!Number.isFinite(neto) || neto <= 0) {
-    el('qError').textContent = 'Ingresá un importe mayor a cero.';
-    return;
-  }
-  const escala = escalas[el('qMes').value];
-  const fijo = escala.viatico + escala.noRem * 0.97 - escala.basico * 0.02;
-  const rem = centavos((neto - fijo) / 0.83);
-  if (rem <= 0) {
-    el('qError').textContent = 'El importe ingresado no permite estimar un remunerativo positivo.';
-    return;
-  }
-  const bruto = centavos(rem / 2);
-  const jub = centavos(bruto * 0.11);
-  const ley = centavos(bruto * 0.03);
-  const os = centavos(bruto * 0.03);
-  const porcentajeSac = Number(el('qPctSac').value) / 100;
-  const emb = centavos((bruto - jub - ley - os) * porcentajeSac);
-  const desc = centavos(jub + ley + os + emb);
-  const conceptos = { Rem: rem, Bruto: bruto, Jub: jub, Ley: ley, OS: os, Emb: emb, Desc: desc, Final: centavos(bruto - desc) };
+  let r;
+  try { r = Liquidacion.aguinaldo({mes: el('qMes').value, neto: leerPesos(importe.value), descuento: Number(el('qPctSac').value)}); }
+  catch (err) { el('qError').textContent = err.message; return; }
+  const conceptos = { Rem: r.remunerativo, Bruto: r.bruto, Jub: r.jub, Ley: r.ley, OS: r.os, Emb: r.embargo, Desc: r.totalDescuentos, Final: r.neto };
   for (const [id, valor] of Object.entries(conceptos)) setMoney('q' + id, valor);
   el('qResultado').hidden = false;
   mostrarNeto('qFinal');
