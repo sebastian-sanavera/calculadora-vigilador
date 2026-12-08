@@ -71,6 +71,7 @@ let guiado = true;
 let completoPorHoras = false;
 function mostrarPaso() {
   el('formSueldo').classList.toggle('guiado', guiado);
+  el('formSueldo').classList.toggle('paso-numerico', guiado && el(pasos[paso]).type === 'number');
   pasos.forEach((id, i) => {
     const control = el(id);
     const grupo = control.closest('.field, .check-row');

@@ -200,3 +200,14 @@ html { scroll-padding-bottom:90px; }
   body:has(.guiado input[type="number"]:focus) .tabs { visibility:hidden; }
   .guiado:focus-within #preguntas { min-height:0; }
 }
+
+@media (max-width: 680px) {
+  .app:has(#panelS:not([hidden]) .paso-numerico) .portada { display: none; }
+  #panelS:has(.paso-numerico) { margin-top: 0; padding-top: 10px; }
+  .guiado.paso-numerico #preguntas { min-height: 0; padding: 14px 16px; margin-bottom: 8px; }
+  .paso-numerico #barra { margin: 4px 0 10px; }
+  .guiado.paso-numerico label.field-label { font-size: 21px; margin-bottom: 8px; }
+  .guiado.paso-numerico input[type="number"] { font-size: 24px; padding: 8px; }
+  .paso-numerico #camposDias, .paso-numerico #preguntas .field { margin-bottom: 0; }
+  body:has(.paso-numerico input:focus) .tabs { visibility: hidden; }
+}
