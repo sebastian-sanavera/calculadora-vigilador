@@ -354,10 +354,12 @@ function mostrarNeto(id) {
   }));
 }
 
-function pestana(a){
- window.scrollTo(0, 0);
- document.getElementById('panelS').hidden=a; document.getElementById('panelA').hidden=!a;
- document.getElementById('tabS').setAttribute('aria-selected',String(!a)); document.getElementById('tabA').setAttribute('aria-selected',String(a));
+function pestana(activa) {
+  for (const id of ['S', 'A', 'I']) {
+    el('panel' + id).hidden = id !== activa;
+    el('tab' + id).setAttribute('aria-selected', String(id === activa));
+  }
+  window.scrollTo(0, 0);
 }
 function leerPesos(valor) {
   const texto = valor.trim().replace(/^(?:ARS\s*)?\$\s*/i, '');
@@ -402,6 +404,7 @@ el('panelA').addEventListener('input', () => {
   el('qResultado').hidden = true;
   el('qError').textContent = '';
 });
-el('tabS').addEventListener('click', () => pestana(false));
-el('tabA').addEventListener('click', () => pestana(true));
+for (const id of ['S', 'A', 'I']) {
+  el('tab' + id).addEventListener('click', () => pestana(id));
+}
 el('calcularAguinaldo').addEventListener('click', calcularRapido);
