@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calculadora de Sueldo y Aguinaldo para Vigiladores</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=formulario">
 </head>
 
 <body>
@@ -12,9 +12,8 @@
     <div class="portada" aria-hidden="true"></div>
     <h1 class="sr-only">Calculadora sueldo</h1>
 
-    <nav class="tabs" aria-label="Calculadoras"><button id="tabS" type="button" aria-selected="true"><span aria-hidden="true" class="ico-sueldo"></span>Sueldo</button><button id="tabA" type="button" aria-selected="false"><span aria-hidden="true" class="ico-sac"></span>Aguinaldo</button><button id="tabI" type="button" aria-selected="false"><span aria-hidden="true">ⓘ</span>Info</button></nav>
+    <nav class="tabs" aria-label="Calculadoras"><button id="tabS" type="button" aria-selected="true"><span aria-hidden="true" class="ico-sueldo"></span>Sueldo</button><button id="tabF" type="button" aria-selected="false"><span aria-hidden="true">☷</span>Formulario</button><button id="tabA" type="button" aria-selected="false"><span aria-hidden="true" class="ico-sac"></span>Aguinaldo</button><button id="tabI" type="button" aria-selected="false"><span aria-hidden="true">ⓘ</span>Info</button></nav>
     <div id="panelS">
-    <button type="button" id="cambiarVista">Ver formulario completo</button>
     <form id="formSueldo" novalidate>
     <section class="card">
       <div class="section-title">Calcular sueldo</div>
@@ -198,6 +197,6 @@
     </footer>
   </main>
 
-<script src="./calculadora.js?v=info"></script>
+<script src="./calculadora.js?v=formulario"></script>
 </body>
 </html>

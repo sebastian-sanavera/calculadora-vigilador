@@ -83,17 +83,17 @@ function mostrarPaso() {
   el('avance').textContent = 'Por días · Paso ' + (paso + 1) + ' de ' + pasos.length;
   el('barra').value = paso + 1;
   el('seguir').textContent = guiado && paso < pasos.length - 1 ? 'Continuar' : 'Calcular sueldo';
-  el('cambiarVista').textContent = guiado ? 'Ver formulario completo' : 'Volver al paso a paso';
 }
 el('atras').onclick = () => { paso--; limpiarResultado(); mostrarPaso(); };
-el('cambiarVista').onclick = () => {
+function cambiarModo(pasoAPaso) {
+  if (guiado === pasoAPaso) return;
   if (!guiado) completoPorHoras = el('porHoras').checked;
-  guiado = !guiado;
+  guiado = pasoAPaso;
   el(guiado || !completoPorHoras ? 'porDias' : 'porHoras').checked = true;
   limpiarResultado();
   actualizarCampos();
   mostrarPaso();
-};
+}
 actualizarCampos();
 mostrarPaso();
 
@@ -355,8 +355,12 @@ function mostrarNeto(id) {
 }
 
 function pestana(activa) {
-  for (const id of ['S', 'A', 'I']) {
-    el('panel' + id).hidden = id !== activa;
+  const esSueldo = activa === 'S' || activa === 'F';
+  if (esSueldo) cambiarModo(activa === 'S');
+  el('panelS').hidden = !esSueldo;
+  el('panelA').hidden = activa !== 'A';
+  el('panelI').hidden = activa !== 'I';
+  for (const id of ['S','F','A','I']) {
     el('tab' + id).setAttribute('aria-selected', String(id === activa));
   }
   window.scrollTo(0, 0);
@@ -404,7 +408,19 @@ el('panelA').addEventListener('input', () => {
   el('qResultado').hidden = true;
   el('qError').textContent = '';
 });
-for (const id of ['S', 'A', 'I']) {
+for (const id of ['S', 'F', 'A', 'I']) {
   el('tab' + id).addEventListener('click', () => pestana(id));
 }
 el('calcularAguinaldo').addEventListener('click', calcularRapido);
+
+function acomodarAcciones() {
+  if (!document.activeElement?.matches('#formSueldo.guiado input[type="number"]')) return;
+  const vista = window.visualViewport;
+  const bordeVisible = vista ? vista.offsetTop + vista.height : window.innerHeight;
+  const exceso = el('seguir').getBoundingClientRect().bottom + 12 - bordeVisible;
+  if (exceso > 1) window.scrollBy(0, Math.ceil(exceso));
+}
+function alCambiarTeclado() { requestAnimationFrame(acomodarAcciones); }
+el('formSueldo').addEventListener('focusin', alCambiarTeclado);
+window.visualViewport?.addEventListener('resize', alCambiarTeclado);
+window.addEventListener('resize', alCambiarTeclado);
