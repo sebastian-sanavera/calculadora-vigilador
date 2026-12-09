@@ -29,36 +29,6 @@
     alFinal();
     return n;
   }
-  const etiquetas = {dias:'Días totales', horas:'Horas totales', noches:'Días de noche', feriados:'Feriados',
-    horasFeriados:'Horas por feriado', enfermo:'Días de parte enfermo', antiguedad:'Años de antigüedad',
-    falto:'Tuviste alguna falta', sindicato:'Afiliación a UPSRA', embargo:'Embargo del sueldo',
-    neto:'Mejor sueldo neto antes del embargo', descuento:'Descuento del aguinaldo'};
-  function mostrarResultado(texto, r) {
-    const b = burbuja('');
-    b.append(elemento('h3', texto + ' · ' + Liquidacion.nombreMes(r.datos.mes)));
-    const dl = document.createElement('dl');
-    for (const [titulo, valor] of [['Bruto',r.bruto],['Descuentos',r.descuentos],['Neto',r.neto]]) {
-      const fila = document.createElement('div');
-      if (titulo === 'Neto') fila.className = 'importe-neto';
-      fila.append(elemento('dt',titulo), elemento('dd',pesos(valor)));
-      dl.append(fila);
-    }
-    const det = document.createElement('details');
-    det.append(elemento('summary','Datos usados'));
-    const ul = document.createElement('ul');
-    for (const [k, etiqueta] of Object.entries(etiquetas)) {
-      const v = r.datos[k];
-      if (v === undefined) continue;
-      let dato = typeof v === 'boolean' ? (v ? 'Sí' : 'No') : Array.isArray(v) ? v.join(' / ') : v.toLocaleString('es-AR');
-      if (k === 'neto') dato = pesos(v);
-      if (k === 'embargo' || k === 'descuento') dato += ' %';
-      ul.append(elemento('li',etiqueta + ': ' + dato));
-    }
-    if (r.tipo === 'aguinaldo') ul.append(elemento('li','Semestre completo, sin afiliación a UPSRA y con viático y suma no remunerativa completos.'));
-    det.append(ul);
-    b.append(dl,det);
-    alFinal();
-  }
   let altoSinTeclado = 0;
   let anchoAnterior = 0;
   function ajustarVista() {
@@ -109,15 +79,14 @@
         throw Error(data.error || 'No se pudo procesar el mensaje.');
       }
       hilo = data.hilo;
-      if (data.resultado) mostrarResultado(data.texto,data.resultado);
-      else burbuja(data.texto);
+      burbuja(data.texto);
     } catch (err) {
       burbuja(err instanceof TypeError || err.name === 'AbortError' || err instanceof SyntaxError ? 'No hubo respuesta. Podés reenviar tu mensaje.' : err.message,'fallo');
       if (!caja.value) caja.value = mensaje;
     } finally {
       clearTimeout(tiempo);
       puntos.remove();
-      indicador.textContent = 'Sueldo y aguinaldo';
+      indicador.textContent = 'Gemma';
       pendiente = enviar.disabled = false;
       alFinal();
     }

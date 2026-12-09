@@ -1,6 +1,6 @@
 # Asistente del vigilador
 
-El formulario y el Worker importan `liquidacion.js`. Gemma 4 identifica la intención y cita datos del mensaje. El Worker comprueba las citas, reúne los campos pendientes y devuelve los importes del motor. La conversación viaja firmada y vence a las ocho horas. Los importes y los mensajes se conservan en memoria de la pestaña.
+Gemma 4 responde directamente en el chat y recibe los últimos mensajes. Sueldo y Aguinaldo usan el motor de liquidación desde sus formularios. El hilo viaja firmado y vence a las ocho horas.
 
 ## Prueba aislada
 

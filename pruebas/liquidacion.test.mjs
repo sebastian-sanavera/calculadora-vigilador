@@ -37,21 +37,6 @@ test('rechaza meses, descuentos y subconjuntos incompatibles', () => {
   }
   assert.throws(() => motor.aguinaldo({mes:'noviembre',neto:2,descuento:0}),RangeError);
 });
-test('el modelo aporta citas; el estado conserva los datos y el motor firma los importes', async () => {
-  let estado = estadoNuevo();
-  async function turno(mensaje, campos) {
-    const ia = {run:async () => ({response:{accion:'datos',tipo:'sueldo',campos,neto:9999999}})};
-    const r = await conversar(ia,estado,mensaje); estado = r.estado; return r;
-  }
-  const a = await turno('Trabajé 21 días, 2 feriados y tengo 4 años de antigüedad',{dias:'21 días',feriados:'2 feriados',antiguedad:'4 años',noches:'9 noches'});
-  assert.match(a.texto,/mes/);
-  assert.deepEqual(estado.datos,{modo:'dias',dias:21,feriados:2,antiguedad:4});
-  const b = await turno('noviembre de 2026',{mes:'noviembre'});
-  assert.match(b.texto,/noche/);
-  const c = await turno('0 noches, sin licencia, no falté, no estoy afiliado y 25% de embargo',{noches:'0 noches',enfermo:'sin licencia',falto:'no falté',sindicato:'no estoy afiliado',embargo:'25%'});
-  assert.equal(c.resultado.neto,1588187.46);
-  assert.equal(c.resultado.bruto,2462216.8);
-});
 test('el API exige invitación, vigencia, límite disponible e integridad del hilo antes de invocar la IA',async () => {
   const token='a'.repeat(48);
   const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))).toString('hex');
@@ -63,17 +48,11 @@ test('el API exige invitación, vigencia, límite disponible e integridad del hi
   assert.equal((await api.fetch(req(token,{mensaje:'hola'}),env)).status,429);
   assert.equal((await api.fetch(req(token,{mensaje:'hola'}),{...env,ACCESO_HASTA:''})).status,503);
 });
-test('una respuesta sobre el depósito ya embargado no reemplaza el neto previo ni fija el porcentaje del SAC', async () => {
-  const estado = {...estadoNuevo(),tipo:'aguinaldo',datos:{mes:'noviembre'},pendiente:'neto'};
-  const ia = {run:async () => ({response:{accion:'datos',tipo:'aguinaldo',campos:{neto:'2.124.709',descuento:'25%'}}})};
-  const r = await conversar(ia,estado,'Me depositaron 2.124.709 con el 25% ya descontado');
-  assert.deepEqual(r.estado.datos,{mes:'noviembre'});
-  assert.equal(r.estado.pendiente,'neto');
-});
-test('una cita parcial no puede convertir un valor negativo en positivo', async () => {
-  const estado = {...estadoNuevo(),tipo:'sueldo',datos:{mes:'noviembre',modo:'dias',dias:21},pendiente:'noches'};
-  const ia = {run:async () => ({response:{accion:'datos',tipo:'sueldo',campos:{noches:'1 noche'}}})};
-  const r = await conversar(ia,estado,'-1 noche');
-  assert.equal(r.estado.pendiente,'noches');
-  assert.equal(r.estado.datos.noches,undefined);
+
+test('responde en texto libre y conserva los turnos al cambiar de tema', async () => {
+  const ai = {run:async (_, entrada) => ({response:entrada.messages.at(-1).content})};
+  const a = await conversar(ai,estadoNuevo(),'Hola');
+  const b = await conversar(ai,a.estado,'Hablemos de cine');
+  assert.equal(b.texto,'Hablemos de cine');
+  assert.equal(b.estado.mensajes[0].content,'Hola');
 });

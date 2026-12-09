@@ -55,7 +55,7 @@ export default {
     let body;
     try { body = await leerCuerpo(req); } catch { return responde({error:'El mensaje es demasiado largo o no es válido.'},400,h); }
     if (typeof body?.mensaje !== 'string' || !body.mensaje.trim() || body.mensaje.length > 420) return responde({error:'Escribí entre 1 y 420 caracteres.'},400,h);
-    if (/\b(?:dni|cuil|cuit|cbu|cvu|legajo)\s*[:#-]?\s*\d|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(body.mensaje)) return responde({error:'Mandame solo los datos de la cuenta, sin identificadores personales.'},400,h);
+    if (/\b(?:dni|cuil|cuit|cbu|cvu|legajo)\s*[:#-]?\s*\d|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(body.mensaje)) return responde({error:'Podés contarme sin incluir identificadores personales.'},400,h);
     const k = await clave(env.ACCESS_HASH);
     let estado;
     try { estado = await recuperar(body.hilo,k); } catch { return responde({error:'El hilo venció. Podés empezar una cuenta nueva.'},409,h); }
