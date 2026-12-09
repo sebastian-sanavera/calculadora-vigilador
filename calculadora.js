@@ -271,9 +271,9 @@ function calcularRapido() {
   const campos = [el('qMes'), importe, el('qPctSac')];
   if (!campos.every(campo => campo.reportValidity())) return;
   let r;
-  try { r = Liquidacion.aguinaldo({mes: el('qMes').value, neto: leerPesos(importe.value), descuento: Number(el('qPctSac').value)}); }
+  try { r = Liquidacion.aguinaldo({mes: el('qMes').value, neto: leerPesos(importe.value), descuento: Number(el('qPctSac').value), sindicato: el('qAfiliado').checked}); }
   catch (err) { el('qError').textContent = err.message; return; }
-  const conceptos = { Rem: r.remunerativo, Bruto: r.bruto, Jub: r.jub, Ley: r.ley, OS: r.os, Emb: r.embargo, Desc: r.totalDescuentos, Final: r.neto };
+  const conceptos = { Rem: r.remunerativo, Bruto: r.bruto, Jub: r.jub, Ley: r.ley, OS: r.os, Sind: r.cuotaSindical, Emb: r.embargo, Desc: r.totalDescuentos, Final: r.neto };
   for (const [id, valor] of Object.entries(conceptos)) setMoney('q' + id, valor);
   el('qResultado').hidden = false;
   mostrarNeto('qFinal');

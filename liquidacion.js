@@ -53,6 +53,7 @@ function validarDatos(tipo, d, parcial = false) {
     if (revisar('neto') && (!Number.isFinite(d.neto) || d.neto <= 0 || d.neto * 100 > Number.MAX_SAFE_INTEGER ||
         Math.abs(d.neto - centavos(d.neto)) > 1e-8)) invalido('neto', 'Ingresá el mejor sueldo neto antes del embargo, con hasta dos decimales.');
     if (revisar('descuento')) porcentaje(d, 'descuento');
+    if (tiene('sindicato') && typeof d.sindicato !== 'boolean') invalido('sindicato', 'Indicá sí o no.');
     return;
   }
   if (tipo !== 'sueldo') invalido('tipo', 'Elegí sueldo o aguinaldo.');
@@ -190,8 +191,10 @@ function aguinaldo(d) {
   validarDatos('aguinaldo', d);
   const escala = escalas[d.mes];
   const neto = d.neto;
-  const fijo = escala.viatico + escala.noRem * 0.97 - escala.basico * 0.02;
-  const rem = centavos((neto - fijo) / 0.83);
+  const afiliado = d.sindicato === true;
+  // Invertir el neto antes del embargo con los mismos descuentos de Sueldo.
+  const fijo = escala.viatico + escala.noRem * 0.97 - (afiliado ? escala.noRem * 0.03 : escala.basico * 0.02);
+  const rem = centavos((neto - fijo) / (afiliado ? 0.80 : 0.83));
   if (rem <= 0) {
     invalido('neto', 'El importe ingresado no permite estimar un remunerativo positivo.');
   }
@@ -201,8 +204,9 @@ function aguinaldo(d) {
   const os = centavos(bruto * 0.03);
   const porcentajeSac = d.descuento / 100;
   const emb = centavos((bruto - jub - ley - os) * porcentajeSac);
-  const desc = centavos(jub + ley + os + emb);
-  return { remunerativo: rem, bruto, jub, ley, os, embargo: emb, totalDescuentos: desc, neto: centavos(bruto - desc) };
+  const cuotaSindical = afiliado ? centavos(bruto * 0.03) : 0;
+  const desc = centavos(jub + ley + os + cuotaSindical + emb);
+  return { remunerativo: rem, bruto, jub, ley, os, cuotaSindical, embargo: emb, totalDescuentos: desc, neto: centavos(bruto - desc) };
 }
 
 const motor = Object.freeze({ periodo, meses, diasPorMes, nombreMes, centavos, leerPesos, validarDatos, sueldo, aguinaldo });
