@@ -47,16 +47,16 @@ export default {
     if (origen) Object.assign(h,{'Access-Control-Allow-Origin':origen,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
     if (req.method === 'OPTIONS') return new Response(null,{status:204,headers:h});
     if (req.method !== 'POST') return responde({error:'Usá POST.'},405,{...h,Allow:'POST, OPTIONS'});
-    if (!env.ACCESS_HASH || !(Date.now() < Date.parse(env.ACCESO_HASTA)) || !env.LIMITE || !env.AI) return responde({error:'La prueba está cerrada.'},503,h);
+    if (!env.PUBLICO && (!env.ACCESS_HASH || !(Date.now() < Date.parse(env.ACCESO_HASTA)) || !env.LIMITE || !env.AI) || !env.LIMITE || !env.AI || !(env.FIRMA || env.ACCESS_HASH)) return responde({error:'La prueba está cerrada.'},503,h);
     const bearer = /^Bearer ([a-f0-9]{48,64})$/i.exec(req.headers.get('Authorization') || '');
     const hash = bearer ? hex(await crypto.subtle.digest('SHA-256',enc.encode(bearer[1]))) : '';
-    if (hash !== env.ACCESS_HASH) return responde({error:'Necesitás la invitación para usar el asistente.'},401,h);
+    if (!env.PUBLICO && hash !== env.ACCESS_HASH) return responde({error:'Necesitás la invitación para usar el asistente.'},401,h);
     if (!req.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) return responde({error:'Formato inválido.'},415,h);
     let body;
     try { body = await leerCuerpo(req); } catch { return responde({error:'El mensaje es demasiado largo o no es válido.'},400,h); }
     if (typeof body?.mensaje !== 'string' || !body.mensaje.trim() || body.mensaje.length > 420) return responde({error:'Escribí entre 1 y 420 caracteres.'},400,h);
     if (/\b(?:dni|cuil|cuit|cbu|cvu|legajo)\s*[:#-]?\s*\d|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(body.mensaje)) return responde({error:'Podés contarme sin incluir identificadores personales.'},400,h);
-    const k = await clave(env.ACCESS_HASH);
+    const k = await clave(env.FIRMA || env.ACCESS_HASH);
     let estado;
     try { estado = await recuperar(body.hilo,k); } catch { return responde({error:'El hilo venció. Podés empezar una cuenta nueva.'},409,h); }
     try {

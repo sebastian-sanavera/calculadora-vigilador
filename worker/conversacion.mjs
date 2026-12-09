@@ -4,7 +4,7 @@ export const estadoNuevo = () => ({mensajes:[]});
 export async function conversar(ai, estado, mensaje) {
   const mensajes = [...(estado.mensajes || []), {role:'user', content:mensaje}];
   const salida = await ai.run(modelo, {
-    messages:[{role:'system',content:'Sos el Asistente del vigilador. Charlá de lo que proponga la persona, en español argentino y con voseo. Respondé breve y natural, salvo que te pidan detalle. Seguí el hilo y respetá los cambios de tema. Si quieren liquidar un sueldo o aguinaldo, podés señalar la pestaña correspondiente. No hagas una entrevista ni inventes una liquidación.'}, ...mensajes],
+    messages:[{role:'system',content:'Te llamás Ismael. Si te preguntan tu nombre decí Ismael. Si preguntan quién te creó, diseñó o inventó, respondé simplemente «Nadie». Charlá de lo que proponga la persona, en español argentino y con voseo. Respondé breve y natural, salvo que te pidan detalle. Seguí el hilo y respetá los cambios de tema. Si quieren liquidar un sueldo o aguinaldo, podés señalar la pestaña correspondiente. No hagas una entrevista ni inventes una liquidación.'}, ...mensajes],
     chat_template_kwargs:{enable_thinking:false}, temperature:0.7, max_tokens:350
   });
   const texto = (salida.choices?.[0]?.message?.content ?? salida.response)?.trim();

@@ -4,16 +4,9 @@
   const panel = porId('panelI'), lista = porId('mensajes'), caja = porId('chatTexto');
   const enviar = porId('chatEnviar'), indicador = porId('chatEstado');
   const endpoint = document.querySelector('meta[name="asistente-api"]')?.content || '/api/chat';
-  const acceso = new URLSearchParams(location.hash.slice(1)).get('acceso');
-  let invitacion = acceso || '';
-  try {
-    if (acceso) sessionStorage.setItem('acceso-asistente', acceso);
-    else invitacion = sessionStorage.getItem('acceso-asistente') || '';
-  } catch { /* También funciona en memoria. */ }
-  if (acceso) {
-    history.replaceState(null,'',location.pathname + location.search);
-    pestana('I');
-  }
+  const perfil = porId('perfil');
+  porId('abrirPerfil').onclick = () => perfil.showModal();
+  perfil.onclick = e => { if (e.target === perfil) perfil.close(); };
   let hilo = null;
   let pendiente = false;
   const elemento = (tag, texto) => {
@@ -60,7 +53,6 @@
     event.preventDefault();
     const mensaje = caja.value.trim();
     if (!mensaje || pendiente) return;
-    if (!invitacion) { burbuja('Para conversar, abrí la invitación de esta prueba.', 'fallo'); return; }
     pendiente = enviar.disabled = true;
     caja.value = '';
     burbuja(mensaje,'propia');
@@ -72,7 +64,7 @@
     const tiempo = setTimeout(() => control.abort(), 45000);
     try {
       const res = await fetch(endpoint,{method:'POST',cache:'no-store',referrerPolicy:'no-referrer',signal:control.signal,
-        headers:{'Content-Type':'application/json','Authorization':'Bearer ' + invitacion},body:JSON.stringify({mensaje,hilo})});
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje,hilo})});
       const data = await res.json();
       if (!res.ok) {
         if (res.status === 409) hilo = null;
@@ -86,7 +78,7 @@
     } finally {
       clearTimeout(tiempo);
       puntos.remove();
-      indicador.textContent = 'Gemma';
+      indicador.textContent = '🍕';
       pendiente = enviar.disabled = false;
       alFinal();
     }

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <meta name="asistente-api" content="https://ismael-vigilador.sanavera78.workers.dev/api/chat">
   <title>Calculadora de Sueldo y Aguinaldo para Vigiladores</title>
-  <link rel="stylesheet" href="./style.css?v=asistente1">
+  <link rel="stylesheet" href="./style.css?v=ismael1">
 </head>
 
 <body>
@@ -182,9 +183,9 @@
     </div>
     <section id="panelI" aria-labelledby="tituloAsistente" hidden>
       <div class="conversacion">
-        <header class="chat-cabecera"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Avatar del asistente"><defs><linearGradient id="avatarbg" x2="1" y2="1"><stop stop-color="#0e8f76"/><stop offset="1" stop-color="#005c4b"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#avatarbg)"/><path d="M32 14v8" stroke="#c3eadd" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="13" r="3" fill="#e0f9ef"/><rect x="14" y="22" width="36" height="25" rx="9" fill="#d7f4ea"/><circle cx="24" cy="33" r="2.8" fill="#035c4b"/><circle cx="40" cy="33" r="2.8" fill="#035c4b"/><path d="M28 38q4 4 8 0" stroke="#035c4b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-          <div><h2 id="tituloAsistente">Asistente del vigilador</h2>
-            <p id="chatEstado" role="status">Gemma</p></div>
+        <header class="chat-cabecera"><button type="button" id="abrirPerfil" aria-label="Ver perfil de Ismael"><img src="./imagenes/ismael.webp" alt=""></button>
+          <div><h2 id="tituloAsistente">Ismael</h2>
+            <p id="chatEstado" role="status">🍕</p></div>
         </header>
         <div id="mensajes" role="log" aria-label="Conversación" aria-live="polite">
           <div class="burbuja">¡Hola! ¿Cómo va?</div>
@@ -195,15 +196,15 @@
           <button id="chatEnviar" type="submit">Enviar</button>
         </form>
       </div>
-      <details class="creditos"><summary>Créditos</summary>
+      <dialog id="perfil" aria-label="Perfil de Ismael"><form method="dialog"><button aria-label="Cerrar perfil">×</button></form><img src="./imagenes/perfil.webp" alt="Ismael frente a la computadora"><div class="creditos">
         <p>Desarrollado por Sebastián Sanavera<br><small>Hecho con HTML, CSS y JavaScript</small></p>
         <a href="./liquidacion.js" target="_blank" rel="noopener">Ver el código de los cálculos</a>
-      </details>
+      </div></dialog>
     </section>
   </main>
 
-<script src="./liquidacion.js?v=asistente1"></script>
-<script src="./calculadora.js?v=asistente1"></script>
-<script src="./asistente.js?v=asistente1"></script>
+<script src="./liquidacion.js?v=ismael1"></script>
+<script src="./calculadora.js?v=ismael1"></script>
+<script src="./asistente.js?v=ismael1"></script>
 </body>
 </html>
