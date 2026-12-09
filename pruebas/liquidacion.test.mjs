@@ -56,3 +56,15 @@ test('responde en texto libre y conserva los turnos al cambiar de tema', async (
   assert.equal(b.texto,'Hablemos de cine');
   assert.equal(b.estado.mensajes[0].content,'Hola');
 });
+
+test('aguinaldo rápido coincide con Sueldo para un afiliado a UPSRA', () => {
+  const d = {...sueldo, sindicato:true, embargo:0};
+  const r = motor.sueldo(d);
+  assert.equal(r.neto,2088573.45);
+  for (const descuento of [0,25]) {
+    const sac = motor.aguinaldo({mes:'noviembre',neto:r.neto,sindicato:true,descuento});
+    const detalle = motor.sueldo({...d,embargo:descuento}).sac;
+    assert.deepEqual([sac.cuotaSindical,sac.embargo,sac.neto],
+      [detalle.sSind,detalle.sEmb,detalle.sNeto]);
+  }
+});
