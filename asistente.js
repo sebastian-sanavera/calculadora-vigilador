@@ -14,10 +14,55 @@
     n.textContent = texto;
     return n;
   };
+  // Markdown básico, sin interpretar HTML del modelo ni de los usuarios.
+  function formato(n, texto) {
+    n.style.whiteSpace = 'pre-wrap';
+    const fuente = String(texto ?? '').replace(/\r\n?/g, '\n');
+    const inline = (destino, linea) => {
+      const patron = /(\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_)/g;
+      let cursor = 0;
+      for (const m of linea.matchAll(patron)) {
+        destino.append(linea.slice(cursor,m.index));
+        destino.append(elemento(m[2] || m[3] ? 'strong' : 'em', m[2] || m[3] || m[4] || m[5]));
+        cursor = m.index + m[0].length;
+      }
+      destino.append(linea.slice(cursor));
+    };
+    let grupo = null;
+    let previo = false;
+    for (const linea of fuente.split('\n')) {
+      const item = /^\s*(?:([-+*])|(\d+)[.)])\s+(.+)$/.exec(linea);
+      if (item) {
+        const tag = item[2] ? 'ol' : 'ul';
+        if (!grupo || grupo.tagName.toLowerCase() !== tag) {
+          grupo = document.createElement(tag);
+          grupo.style.margin = '4px 0';
+          grupo.style.paddingLeft = '20px';
+          if (item[2]) grupo.start = Number(item[2]);
+          n.append(grupo);
+        }
+        const li = document.createElement('li');
+        inline(li,item[3]);
+        grupo.append(li);
+        previo = false;
+        continue;
+      }
+      grupo = null;
+      if (previo) n.append('\n');
+      const titulo = /^#{1,6}\s+(.+)$/.exec(linea);
+      if (titulo) {
+        const strong = document.createElement('strong');
+        inline(strong,titulo[1]);
+        n.append(strong);
+      } else inline(n,linea);
+      previo = true;
+    }
+  }
   const alFinal = () => { lista.scrollTop = lista.scrollHeight; };
   function burbuja(texto, clase = '') {
     const n = elemento('div', texto);
     n.className = 'burbuja ' + clase;
+    if (!clase) { n.textContent = ''; formato(n, texto); }
     lista.append(n);
     alFinal();
     return n;
