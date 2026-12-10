@@ -6,9 +6,95 @@
   <meta name="asistente-api" content="https://ismael-vigilador.sanavera78.workers.dev/api/chat">
   <title>Calculadora de Sueldo y Aguinaldo para Vigiladores</title>
   <link rel="stylesheet" href="./style.css?v=ismael1">
+
+  <!-- Transiciones visuales: no modifican la liquidación salarial. -->
+  <style>
+    .cv-loading {
+      position: fixed; inset: 0; z-index: 10000;
+      display: grid; place-items: center; padding: 24px;
+      color: #ededed; font: 400 15px/1.5 Arial, Helvetica, sans-serif;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .35s ease, visibility .35s;
+      isolation: isolate;
+    }
+    #cvInicio { background: #000; }
+    #cvCalculo { background: rgba(0,0,0,.50); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); transition-duration: .25s; }
+    .cv-iniciando #cvInicio, #cvCalculo.cv-activo { opacity: 1; visibility: visible; pointer-events: auto; }
+    .cv-iniciando.cv-listo #cvInicio { opacity: 0; pointer-events: auto; }
+    .cv-iniciando .app { pointer-events: none; }
+    .cv-contenido {
+      width: min(100%, 240px); display: flex; flex-direction: column; align-items: center;
+      gap: 16px; text-align: center;
+    }
+    #cvCalculo .cv-contenido {
+      width: min(100%, 300px); padding: 26px 30px; background: #080808;
+      border: 1px solid #343434; border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0,0,0,.35);
+    }
+    .cv-escudo { width: 76px; height: 76px; display: block; color: #dedede; }
+    #cvCalculo .cv-escudo { width: 45px; height: 45px; }
+    .cv-texto { margin: 0; color: #ededed; font-size: 15px; font-weight: 400; }
+    .cv-progreso { width: 100%; height: 3px; background: #363636; border-radius: 10px; overflow: hidden; }
+    .cv-progreso span { display: block; width: 100%; height: 100%; background: #dedede; border-radius: 10px; transform: scaleX(0); transform-origin: left; }
+    .cv-iniciando #cvInicio .cv-progreso span { animation: cvAvanzar 4.65s linear forwards; }
+    #cvCalculo.cv-activo .cv-progreso span { animation: cvAvanzar 1.2s ease-out forwards; }
+    @keyframes cvAvanzar { to { transform: scaleX(1); } }
+    .cv-revelar { animation: cvRevelar .35s ease-out both; }
+    @keyframes cvRevelar { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cv-loading { transition: none; }
+      .cv-progreso span { animation: none !important; transform: scaleX(1); }
+      .cv-revelar { animation: none; }
+    }
+  </style>
+  <script>
+    // Se activa antes del primer pintado; sin JS, el contenido sigue accesible.
+    document.documentElement.classList.add('cv-iniciando');
+    (() => {
+      const raiz = document.documentElement;
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => raiz.classList.add('cv-listo'), reducido ? 0 : 4650);
+      setTimeout(() => {
+        raiz.classList.remove('cv-iniciando', 'cv-listo');
+        const inicio = document.getElementById('cvInicio');
+        if (inicio) inicio.hidden = true;
+      }, reducido ? 0 : 5000);
+    })();
+  </script>
+
 </head>
 
 <body>
+  <div id="cvInicio" class="cv-loading" role="status">
+    <div class="cv-contenido">
+      <svg class="cv-escudo" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#3a3a3a" stroke-width="1.5"/>
+          <path d="M50 4 A46 46 0 0 1 96 50" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M50 24 Q62 32 75 32 L72 53 Q69 66 50 77 Q31 66 28 53 L25 32 Q38 32 50 24Z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M39 41 L42 34 H58 L61 41Z M38 42 H62" fill="currentColor" stroke="currentColor"/>
+          <circle cx="50" cy="48" r="7" fill="currentColor"/>
+          <path d="M35 67 L37 59 L45 55 L50 61 L55 55 L63 59 L65 67 L50 74Z" fill="currentColor"/>
+          <path d="M50 61 L47 69 L50 73 L53 69Z" fill="#080808"/>
+        </svg>
+      <p class="cv-texto">Iniciando…</p>
+      <div class="cv-progreso" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+  <div id="cvCalculo" class="cv-loading" role="status" aria-hidden="true">
+    <div class="cv-contenido">
+      <svg class="cv-escudo" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#3a3a3a" stroke-width="1.5"/>
+          <path d="M50 4 A46 46 0 0 1 96 50" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M50 24 Q62 32 75 32 L72 53 Q69 66 50 77 Q31 66 28 53 L25 32 Q38 32 50 24Z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M39 41 L42 34 H58 L61 41Z M38 42 H62" fill="currentColor" stroke="currentColor"/>
+          <circle cx="50" cy="48" r="7" fill="currentColor"/>
+          <path d="M35 67 L37 59 L45 55 L50 61 L55 55 L63 59 L65 67 L50 74Z" fill="currentColor"/>
+          <path d="M50 61 L47 69 L50 73 L53 69Z" fill="#080808"/>
+        </svg>
+      <p class="cv-texto">Calculando…</p>
+      <div class="cv-progreso" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
   <main class="app">
     <div class="portada" aria-hidden="true"></div>
     <h1 class="sr-only">Calculadora sueldo</h1>
@@ -207,5 +293,47 @@
 <script src="./liquidacion.js?v=sac-upsra1"></script>
 <script src="./calculadora.js?v=sac-upsra1"></script>
 <script src="./asistente.js?v=ismael2"></script>
+
+<script>
+  // Interfaz únicamente. El resultado ya fue calculado y validado por el motor.
+  (() => {
+    if (typeof mostrarNeto !== 'function') return;
+    const mostrarOriginal = mostrarNeto;
+    const overlay = document.getElementById('cvCalculo');
+    const app = document.querySelector('main.app');
+    const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
+    let ocupado = false;
+    mostrarNeto = function (id) {
+      const resultado = document.getElementById(id === 'qFinal' ? 'qResultado' : 'resultado');
+      if (!resultado || !overlay || !app || movimientoReducido.matches) {
+        return mostrarOriginal(id);
+      }
+      if (ocupado) return;
+      ocupado = true;
+      resultado.hidden = true;
+      resultado.classList.remove('cv-revelar');
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      app.inert = true;
+      app.setAttribute('aria-busy', 'true');
+      overlay.setAttribute('aria-hidden', 'false');
+      overlay.classList.add('cv-activo');
+      setTimeout(() => {
+        resultado.hidden = false;
+        resultado.classList.add('cv-revelar');
+        overlay.classList.remove('cv-activo');
+        // Centrar el importe detrás de la tarjeta mientras ésta se desvanece.
+        const destino = document.getElementById(id)?.closest('.neto');
+        destino?.scrollIntoView({behavior:'auto', block:'center', inline:'nearest'});
+        setTimeout(() => {
+          overlay.setAttribute('aria-hidden', 'true');
+          app.inert = false;
+          app.removeAttribute('aria-busy');
+          ocupado = false;
+          mostrarOriginal(id);
+        }, 260);
+      }, 1200);
+    };
+  })();
+</script>
 </body>
 </html>
