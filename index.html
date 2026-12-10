@@ -62,6 +62,133 @@
     })();
   </script>
 
+
+  <!-- Diseño de escritorio independiente: las reglas móviles permanecen intactas. -->
+  <style id="cv-escritorio">
+    @media (min-width: 760px) and (pointer: fine) {
+      html { scroll-padding: 88px 0 24px; }
+      body, body.info-abierta {
+        padding: 24px clamp(20px, 3vw, 48px);
+        background: #080808;
+      }
+      .app {
+        max-width: 1180px; width: 100%; padding: 0;
+        background: transparent; border-radius: 0;
+      }
+      .app > .portada { display: none; }
+      .app > h1.sr-only {
+        position: static; width: auto; height: auto; overflow: visible;
+        clip-path: none; margin: 0 0 18px;
+        text-align: left; font-size: 26px; font-weight: 700;
+        letter-spacing: -.6px; color: #f5f5f5;
+      }
+      .tabs, .info-abierta.editando-chat .tabs {
+        position: sticky; top: 10px; bottom: auto; left: auto; transform: none;
+        width: 100%; margin: 0 0 20px; padding: 6px;
+        display: flex; gap: 6px; border-radius: 15px;
+        background: #202020; box-shadow: 0 4px 14px #0006;
+      }
+      .tabs button {
+        display: flex; align-items: center; justify-content: center;
+        gap: 9px; min-width: 0; padding: 12px 8px;
+        border-radius: 10px; font-size: 14px;
+      }
+      .tabs button > span { flex-shrink: 0; }
+      #panelS, #panelA {
+        margin: 0; padding: 0; background: transparent; border-radius: 0;
+      }
+      .card { padding: 20px; margin-bottom: 16px; border-radius: 16px; }
+      .section-title { font-size: 14px; margin-bottom: 16px; }
+      .mini { font-size: 12px; line-height: 1.5; }
+      label.field-label { color: #d2d2d2; font-size: 13px; }
+      input[type="number"], .importe, select {
+        min-width: 0; min-height: 44px; font-size: 16px;
+      }
+      #formSueldo:not(.guiado) > .card:first-child {
+        display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      }
+      #formSueldo:not(.guiado) > .card:first-child .section-title { margin: 0; }
+      #formSueldo:not(.guiado) .turno { width: min(100%, 380px); }
+      #formSueldo:not(.guiado) #preguntas {
+        display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 16px 24px; align-items: start;
+      }
+      #formSueldo:not(.guiado) #preguntas > .field,
+      #formSueldo:not(.guiado) #camposDias,
+      #formSueldo:not(.guiado) #camposHoras,
+      #formSueldo:not(.guiado) #detalleFeriados {
+        min-width: 0; padding: 0; margin: 0; border: 0;
+      }
+      #formSueldo:not(.guiado) #preguntas > .check-row,
+      #formSueldo:not(.guiado) #preguntas > .mini,
+      #formSueldo:not(.guiado) #detalleFeriados { grid-column: 1 / -1; }
+      #formSueldo:not(.guiado) #preguntas > .mini { margin: -12px 0 0 30px; }
+      #formSueldo:not(.guiado) #detalleFeriados:not([hidden]) {
+        display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 12px; padding: 14px; background: #191919; border-radius: 12px;
+      }
+      #formSueldo:not(.guiado) #detalleFeriados > .field { margin: 0; }
+      .acciones { justify-content: flex-end; }
+      #seguir, #calcularAguinaldo { width: auto; min-width: 250px; padding-inline: 28px; }
+      #formSueldo.guiado { max-width: 740px; margin-inline: auto; }
+      .guiado #preguntas { padding: 32px; min-height: 250px; }
+      .guiado .acciones #seguir { flex: 1; min-width: 0; }
+      #resultado:not([hidden]) {
+        display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 16px; align-items: stretch; margin-top: 22px;
+      }
+      #resultado > .card, #resultado > .note { margin: 0; min-width: 0; }
+      #resultado > .card:nth-child(1) { order: 1; }
+      #resultado > .card:nth-child(3) {
+        order: 2; display: flex; flex-direction: column;
+      }
+      #resultado > .card:nth-child(3) .neto { margin-top: auto; }
+      #resultado > #detalleEnfermedad { order: 3; grid-column: 1 / -1; }
+      #resultado > .card:nth-child(4) { order: 4; grid-column: 1 / -1; }
+      #resultado > .note { order: 5; grid-column: 1 / -1; }
+      #resultado .row, #qResultado .row { gap: 10px; font-size: 14px; }
+      #resultado .row > span:first-child, #qResultado .row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+      .money { font-variant-numeric: tabular-nums; }
+      #resultado .neto, #qResultado .neto { padding: 18px; }
+      #resultado .neto .row, #qResultado .neto .row { align-items: center; font-size: 18px; }
+      #panelA > .card:first-child {
+        display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 16px 24px; align-items: start;
+      }
+      #panelA > .card:first-child > .section-title { grid-column: 1 / -1; margin: 0; }
+      #panelA > .card:first-child > .field { margin: 0; min-width: 0; }
+      #panelA > .card:first-child > .check-row { align-self: end; min-height: 44px; }
+      #calcularAguinaldo { display: block; margin-left: auto; }
+      #qError:empty { display: none; }
+      #qResultado:not([hidden]) {
+        display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+        column-gap: 32px;
+      }
+      #qResultado > .neto, #qResultado > .mini { grid-column: 1 / -1; }
+      #qResultado > .neto { margin-top: 16px; }
+      body.info-abierta .app {
+        display: flex; flex-direction: column; height: calc(100vh - 48px);
+        height: calc(100dvh - 48px);
+      }
+      body.info-abierta .app > h1, body.info-abierta .tabs { flex: none; }
+      #panelI, .info-abierta.editando-chat #panelI {
+        position: static; transform: none; width: 100%; height: auto; min-height: 0;
+        flex: 1; padding: 0; background: transparent;
+      }
+      #mensajes { padding: 20px; }
+      .burbuja { max-width: min(75%, 680px); }
+      #chatForm { padding: 12px; }
+    }
+    @media (min-width: 1180px) and (pointer: fine) {
+      #formSueldo:not(.guiado) #preguntas {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+      }
+      #formSueldo:not(.guiado) #detalleFeriados:not([hidden]) {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+      }
+    }
+  </style>
+
 </head>
 
 <body>
@@ -334,6 +461,14 @@
       }, 1200);
     };
   })();
+</script>
+
+<script>
+  // En una computadora, empezar por el formulario completo.
+  // El modo guiado sigue disponible y en celulares no se altera el inicio.
+  if (matchMedia('(min-width: 760px) and (pointer: fine)').matches && typeof pestana === 'function') {
+    pestana('F');
+  }
 </script>
 </body>
 </html>
